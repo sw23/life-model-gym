@@ -1,4 +1,9 @@
-# life-model-gym
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sw23/life-model-gym/main/.github/assets/logo-dark.svg">
+    <img alt="life-model-gym" src="https://raw.githubusercontent.com/sw23/life-model-gym/main/.github/assets/logo-light.svg" width="520">
+  </picture>
+</h1>
 
 A training environment for household finance decisions. Simulated households, a reward, an oracle and baselines, for training
 agents and small language models that say what a household should change.
