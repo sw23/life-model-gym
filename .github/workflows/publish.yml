@@ -1,0 +1,113 @@
+# Uploads a release, by hand, from a version tag: gh workflow run publish.yml --ref v0.1.0a1 -f index=testpypi
+# Uses trusted publishing, so there is no token to store. AGENTS.md has the steps.
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      index:
+        description: Where to upload
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.index }}
+  cancel-in-progress: false
+
+jobs:
+  check-tag:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install packaging
+      - name: Compare the tag with the version in pyproject.toml
+        id: version
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import tomllib
+
+          from packaging.version import Version
+
+          with open("pyproject.toml", "rb") as file:
+              version = tomllib.load(file)["project"]["version"]
+          ref = os.environ["GITHUB_REF"]
+          if ref != f"refs/tags/v{version}":
+              sys.exit(f"::error::Run this from the tag v{version}, the version in pyproject.toml. Got {ref}.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as file:
+              print(f"prerelease={str(Version(version).is_prerelease).lower()}", file=file)
+          PY
+
+  build:
+    name: Build
+    needs: check-tag
+    uses: ./.github/workflows/build.yml
+
+  testpypi:
+    name: Publish to TestPyPI
+    if: inputs.index == 'testpypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/life-model-gym
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    name: Publish to PyPI
+    if: inputs.index == 'pypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/life-model-gym
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github-release:
+    name: Make the GitHub release
+    needs: [check-tag, pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # creates the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+      # The files go up with the release, not after it, so this also works with immutable releases.
+      - run: >-
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+          "--prerelease=$PRERELEASE"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.check-tag.outputs.prerelease }}

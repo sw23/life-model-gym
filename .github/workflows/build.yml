@@ -1,0 +1,59 @@
+# Builds the package, checks it, and tries the wheel in a clean environment. publish.yml uploads what this builds.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & smoke-test wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Install the wheel into a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/pip" install dist/*.whl
+      - name: Score a plan and step the environment
+        # Outside the checkout, so only what the wheel ships is importable.
+        working-directory: ${{ runner.temp }}
+        run: |
+          smoke/bin/python - <<'PY'
+          import gymnasium
+
+          import life_model_gym.envs
+          from life_model_gym.actions.steps import applicable_steps
+          from life_model_gym.households.splits import draw_household, split_household_seeds
+          from life_model_gym.reward.score import PlanScorer
+
+          household = draw_household("train", split_household_seeds("train", 0, 1)[0])
+          step = applicable_steps(household.spec)[0].token()
+          score = PlanScorer(household.spec, profile="balanced", futures=2).score(step)
+          assert score.error is None, score.error
+          print(step, score.gain)
+
+          env = gymnasium.make("LifeModelGym/Household-v0", profile="balanced")
+          env.reset(seed=0)
+          print(env.step(env.action_space.sample())[1:4])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+          if-no-files-found: error
