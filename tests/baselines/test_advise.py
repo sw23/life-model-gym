@@ -42,7 +42,8 @@ from life_model_gym.oracle.search import SearchBudget
 from tests.baselines.test_reactive import COUPLE, WorkWorld, _result
 
 REPO = Path(__file__).resolve().parents[2]
-WORKERS = 4
+#: One: the suite runs in parallel already. A test about several workers names its own number.
+WORKERS = 1
 
 #: A small budget: few screening, confirmation and evaluation trials.
 SMALL = SearchBudget(
@@ -722,7 +723,7 @@ def test_the_command_writes_only_the_report(tmp_path):
             "--out",
             str(out),
             "--workers",
-            str(WORKERS),
+            "2",
             "--trial-seed",
             "5",
         ],
@@ -759,7 +760,7 @@ def test_the_command_prints_a_readable_report_with_the_quick_budget(tmp_path):
             "--budget",
             "quick",
             "--workers",
-            str(WORKERS),
+            "2",
         ],
         cwd=tmp_path,
         env=env,

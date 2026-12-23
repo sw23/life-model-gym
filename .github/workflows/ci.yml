@@ -59,11 +59,12 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.12', '3.13']
-        # About a third of the work each. A new test directory lands in the last part.
+        # A new test directory lands in the last part.
         part:
           - { name: Baselines, tests: tests/baselines }
           - { name: Environments, tests: tests/envs }
-          - { name: Everything else, tests: tests --ignore=tests/baselines --ignore=tests/envs }
+          - { name: Oracle, tests: tests/oracle }
+          - { name: Everything else, tests: tests --ignore=tests/baselines --ignore=tests/envs --ignore=tests/oracle }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
