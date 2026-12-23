@@ -5,26 +5,67 @@
   </picture>
 </h1>
 
-A training environment for household finance decisions. Simulated households, a reward, an oracle and baselines, for training
-agents and small language models that say what a household should change.
+<p align="center"><em>A training environment for household finance decisions</em></p>
 
-The simulator behind it is [life-model](https://github.com/sw23/life-model): month-by-month lifetimes with U.S. taxes,
-Social Security, Medicare, accounts, debts, housing and random markets.
+[![PyPI](https://img.shields.io/pypi/v/life-model-gym)](https://pypi.org/project/life-model-gym/)
+[![CI](https://img.shields.io/github/actions/workflow/status/sw23/life-model-gym/ci.yml?branch=main&label=CI)](https://github.com/sw23/life-model-gym/actions/workflows/ci.yml)
+[![License](https://img.shields.io/pypi/l/life-model-gym)](https://github.com/sw23/life-model-gym/blob/main/LICENSE)
 
-> **This is not financial advice.** Everything here is measured on generated households, under the simulator's assumptions
-> about returns, taxes and mortality. How well any of it serves a real household is not known.
+Train agents and small language models to say what a household should change. life-model-gym generates households,
+simulates their finances month by month, and pays a reward for decisions that leave them better off. It follows the
+[Gymnasium](https://gymnasium.farama.org) API and is built on the [life-model](https://github.com/sw23/life-model)
+simulator, which covers U.S. taxes, Social Security, Medicare, accounts, debts, housing and random markets.
 
 **Status: early.** The pieces below work and are tested. The interface for language models is not built yet, and no trained
 policy has beaten the tuned rule so far. Doing that is the point of the project.
 
-## Quick start
+> **This is not financial advice.** Everything here is measured on generated households, under the simulator's assumptions
+> about returns, taxes and mortality. How well any of it serves a real household is not known.
+
+## Features
+
+- **Gymnasium environment:** Yearly or monthly decisions over a household's lifetime, with 32 levers
+- **Paired reward:** The gain over the same household left as it is, on the same simulated futures
+- **Generated households:** Training, validation and held-out splits, with no real household's data
+- **Oracle:** A search for a household's best proven plan, and datasets of its answers
+- **Baselines:** Fixed rules, a tuned rule and an adviser for a policy to beat
+- **Training and evaluation:** Rule tuners, a PPO trainer, and scoring on households training never sees
+
+## Installation
 
 ```bash
-git clone https://github.com/sw23/life-model-gym && cd life-model-gym
-pip install -e ".[train,dev]"     # leave out train unless you train neural policies
+pip install life-model-gym
 ```
 
-Score a plan. The reward is the gain over the same household left as it is, on the same simulated futures, in years of the
+This needs Python 3.12 or newer. To train neural policies too, add PyTorch and Stable-Baselines3:
+
+```bash
+pip install 'life-model-gym[train]'
+```
+
+## Quick Start
+
+### Step the environment
+
+```python
+import gymnasium
+import life_model_gym.envs
+
+env = gymnasium.make("LifeModelGym/Household-v0", profile="balanced")
+observation, info = env.reset(seed=0)
+
+done = False
+while not done:
+    action = env.action_space.sample()  # your policy goes here
+    observation, reward, terminated, truncated, info = env.step(action)
+    done = terminated or truncated
+```
+
+One episode is one simulated lifetime of a generated household, and each step is a year of it.
+
+### Score a plan
+
+A plan is a list of steps a household can take. Its score is the gain over the household left as it is, in years of the
 household's own spending:
 
 ```python
@@ -41,26 +82,17 @@ for step in applicable_steps(household.spec)[:5]:
 scorer.score("sell everything").error  # a plan that makes no sense is an answer, not an exception
 ```
 
-Decide year by year instead:
+### Ask the oracle
 
-```python
-import gymnasium
-import life_model_gym.envs
-
-env = gymnasium.make("LifeModelGym/Household-v0", profile="balanced")
-observation, info = env.reset(seed=0)
-observation, reward, terminated, truncated, info = env.step(env.action_space.sample())
-```
-
-Ask the oracle:
+Search for one household's best proven plan. This takes minutes:
 
 ```bash
 python -m life_model_gym.oracle --seed 12 --workers 8
 ```
 
-## The parts
+## Documentation
 
-A part imports only itself and the parts above it (`tests/test_layers.py` checks it).
+Each package has a guide. A package imports only itself and the ones above it.
 
 | Package | What it is | Guide |
 |---|---|---|
@@ -73,7 +105,7 @@ A part imports only itself and the parts above it (`tests/test_layers.py` checks
 | `train` | The rule tuners and a PPO trainer, checked on a problem with a known optimum | [Training][training] |
 | `eval` | Policies scored on held-out households, on the same futures | [Training][training] |
 
-## Judging a policy
+## Judging a Policy
 
 - **Splits.** Every household belongs to one split by a hash of its seed. Train on `train`, choose on `validation`, report on
   `test`, `heldout_combo` (kinds of household training never sees) and `heldout_economy` (an economy it never sees).
@@ -86,7 +118,7 @@ A part imports only itself and the parts above it (`tests/test_layers.py` checks
 The oracle is not an upper bound. It proves cautious steps one at a time and leaves spending and working longer to the
 household, so a policy can score higher than it does.
 
-## Where it is going
+## Roadmap
 
 1. An oracle that maximises the reward over every action a policy has, and its lead over the tuned rule: how much there is to
    win.
@@ -94,11 +126,37 @@ household, so a policy can score higher than it does.
 3. Small language models trained on it, first from the oracle's answers, then from the reward.
 4. A benchmark with sealed households, and a leaderboard.
 
+## Development
+
+```bash
+git clone https://github.com/sw23/life-model-gym
+cd life-model-gym
+pip install -e ".[train,dev]"
+python -m pytest -n auto -m "not slow"
+```
+
+[AGENTS.md][agents] has the rest of the commands, the rules the code follows and the release steps. Bug reports and ideas
+are welcome in the [issues](https://github.com/sw23/life-model-gym/issues).
+
 ## Privacy
 
 Training, evaluation and dataset generation use generated households only. Their entry points take seeds, not household
 files, and refuse a path inside a `my-models/` directory, where real households are kept. Datasets, checkpoints and reports
 are git-ignored, except one small sample in `data/`.
+
+## How to Cite
+
+If you use this package in your research, please cite it with the version you ran:
+
+```bibtex
+@software{life_model_gym,
+  author = {Spencer Williams},
+  title = {life-model-gym: A Training Environment for Household Finance Decisions},
+  url = {https://github.com/sw23/life-model-gym},
+  version = {0.1.0a1},
+  year = 2026
+}
+```
 
 ## License
 
@@ -116,3 +174,4 @@ are git-ignored, except one small sample in `data/`.
 [tuned_rule]: https://github.com/sw23/life-model-gym/blob/main/docs/tuned_rule.md
 [training]: https://github.com/sw23/life-model-gym/blob/main/docs/training.md
 [license]: https://github.com/sw23/life-model-gym/blob/main/LICENSE
+[agents]: https://github.com/sw23/life-model-gym/blob/main/AGENTS.md
