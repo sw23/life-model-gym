@@ -55,7 +55,8 @@ SMALL = SearchBudget(
     max_attempts=3,
     confirm_max=64,
 )
-WORKERS = 6
+#: One: the suite runs in parallel already. A test about several workers names its own number.
+WORKERS = 1
 
 
 def household(person: dict, *, end_year: int, **meta) -> dict:
@@ -360,9 +361,9 @@ def _small() -> dict:
 class TestDeterminism(unittest.TestCase):
     def test_same_result_for_any_worker_count_and_an_exact_json_round_trip(self):
         one = search_household(CASH_ONLY, candidates=ORDER_STEPS, budget=SMALL, root_seed=5, workers=1)
-        many = search_household(CASH_ONLY, candidates=ORDER_STEPS, budget=SMALL, root_seed=5, workers=WORKERS)
+        many = search_household(CASH_ONLY, candidates=ORDER_STEPS, budget=SMALL, root_seed=5, workers=3)
         self.assertEqual(one.to_dict(timing=False), many.to_dict(timing=False))
-        self.assertEqual((one.workers, many.workers), (1, WORKERS))
+        self.assertEqual((one.workers, many.workers), (1, 3))
         text = many.to_json()
         loaded = SearchResult.from_json(text)
         self.assertEqual(loaded, many)
@@ -815,9 +816,7 @@ class TestCommand(unittest.TestCase):
             path.write_text(json.dumps(SPENDER))
             out = io.StringIO()
             with redirect_stdout(out):
-                self.assertEqual(
-                    main(["--spec", str(path), "--budget", "1200", "--workers", str(WORKERS), "--json"]), 0
-                )
+                self.assertEqual(main(["--spec", str(path), "--budget", "1200", "--workers", "2", "--json"]), 0)
             result = SearchResult.from_json(out.getvalue())
             self.assertEqual(set(result.profiles), {"balanced"})
             self.assertEqual(result.budget.max_trials, 1200)

@@ -42,7 +42,8 @@ from life_model_gym.oracle.search import SearchBudget
 from tests.baselines.test_reactive import COUPLE, WorkWorld, _result
 
 REPO = Path(__file__).resolve().parents[2]
-WORKERS = 4
+#: One: the suite runs in parallel already. A test about several workers names its own number.
+WORKERS = 1
 
 #: A small budget: few screening, confirmation and evaluation trials.
 SMALL = SearchBudget(
@@ -278,15 +279,30 @@ def test_a_household_on_track_gets_headroom_in_words(no_evidence):
     assert "ROOM TO SPARE" in text and "The household could spend" in text
 
 
-def test_to_dict_is_json_safe_and_round_trips(at_risk, no_evidence, unverified):
-    for advice in (at_risk, no_evidence, unverified):
-        data = advice.to_dict()
-        text = json.dumps(data, sort_keys=True)
-        back = Advice.from_dict(json.loads(text))
-        assert back == advice.__class__.from_dict(data)
-        assert back.to_dict() == data
-        assert back.to_text() == advice.to_text()
-        assert "wall_seconds" not in data and "wall_seconds" in advice.to_dict(timing=True)
+def round_trips(advice: Advice) -> None:
+    data = advice.to_dict()
+    text = json.dumps(data, sort_keys=True)
+    back = Advice.from_dict(json.loads(text))
+    assert back == advice.__class__.from_dict(data)
+    assert back.to_dict() == data
+    assert back.to_text() == advice.to_text()
+    assert "wall_seconds" not in data and "wall_seconds" in advice.to_dict(timing=True)
+
+
+# One test per fixture: a test needing all three would keep every test of this file in one parallel worker.
+def test_advice_for_a_household_at_risk_is_json_safe_and_round_trips(at_risk):
+    round_trips(at_risk)
+
+
+def test_advice_without_evidence_is_json_safe_and_round_trips(no_evidence):
+    round_trips(no_evidence)
+
+
+def test_advice_with_nothing_usable_is_json_safe_and_round_trips(unverified):
+    round_trips(unverified)
+
+
+def test_advice_of_another_version_is_refused(at_risk):
     with pytest.raises(ValueError, match="run the adviser again"):
         Advice.from_dict({**at_risk.to_dict(), "version": 99})
 
@@ -722,7 +738,7 @@ def test_the_command_writes_only_the_report(tmp_path):
             "--out",
             str(out),
             "--workers",
-            str(WORKERS),
+            "2",
             "--trial-seed",
             "5",
         ],
@@ -759,7 +775,7 @@ def test_the_command_prints_a_readable_report_with_the_quick_budget(tmp_path):
             "--budget",
             "quick",
             "--workers",
-            str(WORKERS),
+            "2",
         ],
         cwd=tmp_path,
         env=env,

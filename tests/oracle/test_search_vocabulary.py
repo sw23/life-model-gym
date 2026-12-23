@@ -15,7 +15,8 @@ from life_model_gym.oracle.limits import HouseholdLimits
 from life_model_gym.oracle.search import RESULT_VERSION, SearchResult, format_result, search_household
 from tests.oracle.test_search import MATCH_UNUSED, SMALL
 
-WORKERS = 3
+#: One: the suite runs in parallel already. A test about several workers names its own number.
+WORKERS = 1
 
 #: The unused match, with a short run and a card carrying a balance (so ``save`` and ``card`` steps apply).
 SAVER = copy.deepcopy(MATCH_UNUSED)
