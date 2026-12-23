@@ -7,8 +7,8 @@ guide per package.
 
 ```bash
 pip install -e ".[train,dev]"
-python -m pytest -n auto -m "not slow"     # minutes; what CI runs, split over several machines
-python -m pytest -n auto                   # adds searches and training runs of minutes each
+python -m pytest -n auto --dist loadgroup -m "not slow"     # minutes; what CI runs, split over several machines
+python -m pytest -n auto --dist loadgroup                   # adds searches and training runs of minutes each
 ruff check . && ruff format --check .
 ```
 

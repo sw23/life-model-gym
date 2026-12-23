@@ -74,7 +74,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e ".[train,dev]"
-      - run: python -m pytest ${{ matrix.part.tests }} -n auto -m "not slow"
+      - run: python -m pytest ${{ matrix.part.tests }} -n auto --dist loadgroup --durations=10 -m "not slow"
 
   # The checks the branch rules require. They pass when every part passed, or when there was no code to test.
   test:
