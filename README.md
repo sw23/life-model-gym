@@ -149,7 +149,7 @@ are git-ignored, except one small sample in `data/`.
 If you use this package in your research, please cite it with the version you ran:
 
 ```bibtex
-@misc{life_model_gym,
+@software{life_model_gym,
   author = {Spencer Williams},
   title = {life-model-gym: A Training Environment for Household Finance Decisions},
   url = {https://github.com/sw23/life-model-gym},
