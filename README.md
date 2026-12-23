@@ -59,14 +59,14 @@ A part imports only itself and the parts above it (`tests/test_layers.py` checks
 
 | Package | What it is | Guide |
 |---|---|---|
-| `actions` | Steps a household can take, and plans made of them | [Actions](docs/actions.md) |
-| `reward` | Paired simulated lifetimes, the objective, `score_plan` | [Reward](docs/reward.md) |
-| `households` | Generated households and the splits they belong to | [Households](docs/households.md) |
-| `envs` | The gymnasium environment, yearly or monthly, and its 32 levers | [Environment](docs/environment.md), [levers](docs/levers.md), [what their timing is worth](docs/lever_timing.md) |
-| `oracle` | The search for a household's best proven plan, and datasets of its answers | [Oracle](docs/oracle.md) |
-| `baselines` | What a policy has to beat: the household unchanged, fixed rules, a tuned rule, the adviser | [Adviser](docs/adviser.md), [tuned rule](docs/tuned_rule.md) |
-| `train` | The rule tuners and a PPO trainer, checked on a problem with a known optimum | [Training](docs/training.md) |
-| `eval` | Policies scored on held-out households, on the same futures | [Training](docs/training.md) |
+| `actions` | Steps a household can take, and plans made of them | [Actions][actions] |
+| `reward` | Paired simulated lifetimes, the objective, `score_plan` | [Reward][reward] |
+| `households` | Generated households and the splits they belong to | [Households][households] |
+| `envs` | The gymnasium environment, yearly or monthly, and its 32 levers | [Environment][environment], [levers][levers], [what their timing is worth][lever_timing] |
+| `oracle` | The search for a household's best proven plan, and datasets of its answers | [Oracle][oracle] |
+| `baselines` | What a policy has to beat: the household unchanged, fixed rules, a tuned rule, the adviser | [Adviser][adviser], [tuned rule][tuned_rule] |
+| `train` | The rule tuners and a PPO trainer, checked on a problem with a known optimum | [Training][training] |
+| `eval` | Policies scored on held-out households, on the same futures | [Training][training] |
 
 ## Judging a policy
 
@@ -74,6 +74,8 @@ A part imports only itself and the parts above it (`tests/test_layers.py` checks
   `test`, `heldout_combo` (kinds of household training never sees) and `heldout_economy` (an economy it never sees).
 - **Same futures.** Every policy meets the same futures, so scores are compared future by future.
 - **Households are the unit.** Intervals resample households. A verdict needs at least 40 of them and 200 episodes.
+- **Versions change scores.** The simulator is part of the measurement, so report the exact `life-model` and
+  `life-model-gym` versions with a result.
 - **`test` has been used** while the baselines were built. A benchmark needs a new, sealed set.
 
 The oracle is not an upper bound. It proves cautious steps one at a time and leaves spending and working longer to the
@@ -95,4 +97,17 @@ are git-ignored, except one small sample in `data/`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT][license]
+
+<!-- Full addresses: PyPI shows this file too, and relative links break there. -->
+[actions]: https://github.com/sw23/life-model-gym/blob/main/docs/actions.md
+[reward]: https://github.com/sw23/life-model-gym/blob/main/docs/reward.md
+[households]: https://github.com/sw23/life-model-gym/blob/main/docs/households.md
+[environment]: https://github.com/sw23/life-model-gym/blob/main/docs/environment.md
+[levers]: https://github.com/sw23/life-model-gym/blob/main/docs/levers.md
+[lever_timing]: https://github.com/sw23/life-model-gym/blob/main/docs/lever_timing.md
+[oracle]: https://github.com/sw23/life-model-gym/blob/main/docs/oracle.md
+[adviser]: https://github.com/sw23/life-model-gym/blob/main/docs/adviser.md
+[tuned_rule]: https://github.com/sw23/life-model-gym/blob/main/docs/tuned_rule.md
+[training]: https://github.com/sw23/life-model-gym/blob/main/docs/training.md
+[license]: https://github.com/sw23/life-model-gym/blob/main/LICENSE

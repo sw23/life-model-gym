@@ -25,3 +25,12 @@ ruff check . && ruff format --check .
 - **Randomness comes from seeds.** The same seeds and code give the same bytes. A change that moves results on purpose raises
   the version it belongs to (`RESULT_VERSION`, `GENERATOR_VERSION`, `RECORD_VERSION`, `ADVICE_VERSION`).
 - Every Python file starts with the license header. Line length is 120.
+
+## Releasing
+
+1. Set `version` in `pyproject.toml` through a pull request. Pre-releases look like `0.1.0a1`.
+2. Tag the merged commit with `v` and that version, and push the tag.
+3. Run the Publish workflow from the tag, to `testpypi` first and then to `pypi`:
+   `gh workflow run publish.yml --ref v0.1.0a1 -f index=testpypi`. It refuses a tag that does not match the version.
+
+`life-model` is capped below its next minor version. Raise the cap in its own pull request, with the scores that moved.
