@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv*/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage*
+.DS_Store
+.vscode/
+.idea/
+
+# Real households. Never committed, never read by training, evaluation or data generation.
+/my-models/
+
+# Local outputs: datasets (all but the sample), checkpoints, reports, scratch work.
+/data/*
+!/data/sample_*
+/checkpoints/
+/reports/
+/.work/

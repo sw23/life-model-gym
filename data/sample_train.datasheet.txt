@@ -1,0 +1,23 @@
+Dataset: split train, root seed 0, 12 households requested, profiles one, budget dataset (1600 trials), trial seed 0
+Trial seeds: per-household (each household's trial root seed is household_trial_root(run trial seed, household seed), a SHA-256 hash of the two: households are searched on economies of their own)
+Versions: record [3], generator [6], result [7]
+Households: 12 with records, 0 failed, 0 not done; 12 records
+Profiles: balanced 4, legacy 1, security_first 4, spend_more 3
+Basis: clear 11 (91.7%), equivalent 1 (8.3%), no_viable 0 (0.0%)
+Status as written: on_track 50.0%, at_risk 41.7%, failing 8.3%
+Status with plan:  on_track 50.0%, at_risk 41.7%, failing 8.3%
+Plan steps: 0: 1, 1: 5, 2: 2, 3: 3, 4: 1
+Next step: alloc 2, extra 2, k401 1, none 2, roth 1, sweep 4
+Remedies: needed by 6 (50.0%), sufficient for 3 (50.0% of those), 1 not evaluated
+Headroom (6 on track): spending % 10: 1, 100: 1, 20: 2, 30: 1, 5: 1; retirement years none measured
+Headroom ladders: 11; left out by the budget's headroom setting 5 (45.5%: spending 0, retirement 5); cut short by the budget 0 (0.0%)
+Ladder monotonicity violations: 0 of 20 ladders (0.0%), 0 trials; headroom 0/6, remedy 0/14
+Budget hit: 1 households (8.3%); records stopped by stage screening 0 (0.0% of records, 0/12 applicable), plan 0 (0.0% of records, 0/12 applicable), status 0 (0.0% of records, 0/12 applicable), remedies 1 (8.3% of records, 1/6 applicable), headroom 0 (0.0% of records, 0/6 applicable)
+Usable outputs: status_before 12/12, status_after 12/12, plan 12/12, remedy 5/12, headroom_spending 6/12, headroom_retirement 0/12
+Outputs not evaluated: remedy 1 budget + 0 left out, headroom_retirement 0 budget + 4 left out
+Failures: 0 (0.0%)
+Trials per household: median 808.0 (260 to 1588), total 11016
+CPU seconds per household: median 212.12 (32.5 to 877.69), total 3750.21
+Gate equivalent_share: PASS (equivalent basis under 25% of records; 0.0833)
+Gate clear_per_facet_value: FAIL (at least 200 clear-basis records for every facet value; 0; short: 79 values)
+Gate no_viable_share: PASS (no_viable basis under 3% of records; 0.0)

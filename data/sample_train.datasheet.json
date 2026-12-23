@@ -1,0 +1,771 @@
+{
+  "basis": {
+    "clear": {
+      "count": 11,
+      "share": 0.9167
+    },
+    "equivalent": {
+      "count": 1,
+      "share": 0.0833
+    },
+    "no_viable": {
+      "count": 0,
+      "share": 0.0
+    }
+  },
+  "budget": {
+    "households_exhausted": 1,
+    "share_households_exhausted": 0.0833,
+    "stages": {
+      "headroom": {
+        "applicable": 6,
+        "budget": 0,
+        "households": 0,
+        "share_of_applicable": 0.0,
+        "share_of_households": 0.0,
+        "share_of_records": 0.0,
+        "states": {
+          "budget": 0,
+          "complete": 2,
+          "left_out": 4,
+          "not_applicable": 6
+        }
+      },
+      "plan": {
+        "applicable": 12,
+        "budget": 0,
+        "households": 0,
+        "share_of_applicable": 0.0,
+        "share_of_households": 0.0,
+        "share_of_records": 0.0,
+        "states": {
+          "budget": 0,
+          "complete": 12,
+          "left_out": 0,
+          "not_applicable": 0
+        }
+      },
+      "remedies": {
+        "applicable": 6,
+        "budget": 1,
+        "households": 1,
+        "share_of_applicable": 0.1667,
+        "share_of_households": 0.0833,
+        "share_of_records": 0.0833,
+        "states": {
+          "budget": 1,
+          "complete": 5,
+          "left_out": 0,
+          "not_applicable": 6
+        }
+      },
+      "screening": {
+        "applicable": 12,
+        "budget": 0,
+        "households": 0,
+        "share_of_applicable": 0.0,
+        "share_of_households": 0.0,
+        "share_of_records": 0.0,
+        "states": {
+          "budget": 0,
+          "complete": 12,
+          "left_out": 0,
+          "not_applicable": 0
+        }
+      },
+      "status": {
+        "applicable": 12,
+        "budget": 0,
+        "households": 0,
+        "share_of_applicable": 0.0,
+        "share_of_households": 0.0,
+        "share_of_records": 0.0,
+        "states": {
+          "budget": 0,
+          "complete": 12,
+          "left_out": 0,
+          "not_applicable": 0
+        }
+      }
+    }
+  },
+  "cost": {
+    "cpu_note": "CPU seconds of each household's search in its worker; the only machine-dependent numbers",
+    "cpu_seconds_per_household": {
+      "max": 877.69,
+      "median": 212.12,
+      "min": 32.5,
+      "n": 12,
+      "total": 3750.21
+    },
+    "trials_per_household": {
+      "max": 1588,
+      "median": 808.0,
+      "min": 260,
+      "n": 12,
+      "total": 11016
+    }
+  },
+  "counts": {
+    "households_done": 12,
+    "households_failed": 0,
+    "households_missing": 0,
+    "households_requested": 12,
+    "households_with_records": 12,
+    "records": 12
+  },
+  "datasheet_version": 3,
+  "facets": {
+    "account_mix": {
+      "all": {
+        "clear": 1,
+        "records": 2
+      },
+      "cash_only": {
+        "clear": 4,
+        "records": 4
+      },
+      "fixed_income": {
+        "clear": 3,
+        "records": 3
+      },
+      "hsa": {
+        "clear": 0,
+        "records": 0
+      },
+      "pretax": {
+        "clear": 1,
+        "records": 1
+      },
+      "pretax_roth": {
+        "clear": 0,
+        "records": 0
+      },
+      "taxable_lots": {
+        "clear": 2,
+        "records": 2
+      }
+    },
+    "allocation": {
+      "all_equity": {
+        "clear": 3,
+        "records": 3
+      },
+      "balanced": {
+        "clear": 2,
+        "records": 2
+      },
+      "conservative": {
+        "clear": 5,
+        "records": 6
+      },
+      "equity_heavy": {
+        "clear": 1,
+        "records": 1
+      }
+    },
+    "children": {
+      "none": {
+        "clear": 5,
+        "records": 6
+      },
+      "school_age": {
+        "clear": 3,
+        "records": 3
+      },
+      "teens": {
+        "clear": 2,
+        "records": 2
+      },
+      "young": {
+        "clear": 1,
+        "records": 1
+      }
+    },
+    "debts": {
+      "car_loan": {
+        "clear": 3,
+        "records": 4
+      },
+      "credit_card": {
+        "clear": 1,
+        "records": 1
+      },
+      "mixed": {
+        "clear": 3,
+        "records": 3
+      },
+      "none": {
+        "clear": 2,
+        "records": 2
+      },
+      "student_loan": {
+        "clear": 2,
+        "records": 2
+      }
+    },
+    "economy": {
+      "baseline": {
+        "clear": 3,
+        "records": 3
+      },
+      "higher_returns": {
+        "clear": 3,
+        "records": 3
+      },
+      "low_inflation": {
+        "clear": 2,
+        "records": 2
+      },
+      "lower_returns": {
+        "clear": 3,
+        "records": 4
+      }
+    },
+    "event": {
+      "early_retirement": {
+        "clear": 1,
+        "records": 1
+      },
+      "home_purchase": {
+        "clear": 2,
+        "records": 2
+      },
+      "job_change": {
+        "clear": 1,
+        "records": 1
+      },
+      "job_loss": {
+        "clear": 1,
+        "records": 1
+      },
+      "large_expense": {
+        "clear": 5,
+        "records": 5
+      },
+      "new_child": {
+        "clear": 0,
+        "records": 0
+      },
+      "none": {
+        "clear": 1,
+        "records": 2
+      }
+    },
+    "health": {
+      "employer": {
+        "clear": 2,
+        "records": 2
+      },
+      "employer_hdhp": {
+        "clear": 2,
+        "records": 2
+      },
+      "marketplace": {
+        "clear": 4,
+        "records": 5
+      },
+      "medicare": {
+        "clear": 3,
+        "records": 3
+      }
+    },
+    "household": {
+      "couple_one_earner": {
+        "clear": 4,
+        "records": 4
+      },
+      "couple_two_earners": {
+        "clear": 2,
+        "records": 3
+      },
+      "single": {
+        "clear": 5,
+        "records": 5
+      }
+    },
+    "housing": {
+      "owner_free_clear": {
+        "clear": 2,
+        "records": 3
+      },
+      "owner_mortgage": {
+        "clear": 2,
+        "records": 2
+      },
+      "plans_to_buy": {
+        "clear": 4,
+        "records": 4
+      },
+      "renter": {
+        "clear": 3,
+        "records": 3
+      }
+    },
+    "income_level": {
+      "high": {
+        "clear": 2,
+        "records": 3
+      },
+      "low": {
+        "clear": 5,
+        "records": 5
+      },
+      "moderate": {
+        "clear": 1,
+        "records": 1
+      },
+      "very_high": {
+        "clear": 3,
+        "records": 3
+      }
+    },
+    "income_type": {
+      "bonus": {
+        "clear": 3,
+        "records": 4
+      },
+      "pension": {
+        "clear": 4,
+        "records": 4
+      },
+      "salary": {
+        "clear": 2,
+        "records": 2
+      },
+      "self_employed": {
+        "clear": 0,
+        "records": 0
+      },
+      "social_security": {
+        "clear": 1,
+        "records": 1
+      },
+      "stock_comp": {
+        "clear": 1,
+        "records": 1
+      }
+    },
+    "insurance": {
+      "long_term_care": {
+        "clear": 4,
+        "records": 4
+      },
+      "none": {
+        "clear": 2,
+        "records": 2
+      },
+      "term_life": {
+        "clear": 2,
+        "records": 2
+      },
+      "term_life_disability": {
+        "clear": 1,
+        "records": 1
+      },
+      "whole_life": {
+        "clear": 2,
+        "records": 3
+      }
+    },
+    "life_stage": {
+      "early_career": {
+        "clear": 2,
+        "records": 3
+      },
+      "late_career": {
+        "clear": 1,
+        "records": 1
+      },
+      "mid_career": {
+        "clear": 1,
+        "records": 1
+      },
+      "pre_retirement": {
+        "clear": 3,
+        "records": 3
+      },
+      "retired": {
+        "clear": 4,
+        "records": 4
+      }
+    },
+    "savings_level": {
+      "ahead": {
+        "clear": 2,
+        "records": 3
+      },
+      "behind": {
+        "clear": 3,
+        "records": 3
+      },
+      "none": {
+        "clear": 3,
+        "records": 3
+      },
+      "on_track": {
+        "clear": 3,
+        "records": 3
+      }
+    },
+    "spending_pressure": {
+      "balanced": {
+        "clear": 5,
+        "records": 5
+      },
+      "comfortable": {
+        "clear": 1,
+        "records": 1
+      },
+      "overextended": {
+        "clear": 1,
+        "records": 1
+      },
+      "stretched": {
+        "clear": 4,
+        "records": 5
+      }
+    },
+    "state": {
+      "CA": {
+        "clear": 1,
+        "records": 1
+      },
+      "FL": {
+        "clear": 2,
+        "records": 2
+      },
+      "IL": {
+        "clear": 1,
+        "records": 2
+      },
+      "MA": {
+        "clear": 2,
+        "records": 2
+      },
+      "NC": {
+        "clear": 0,
+        "records": 0
+      },
+      "NY": {
+        "clear": 1,
+        "records": 1
+      },
+      "PA": {
+        "clear": 1,
+        "records": 1
+      },
+      "TX": {
+        "clear": 2,
+        "records": 2
+      },
+      "WA": {
+        "clear": 1,
+        "records": 1
+      }
+    }
+  },
+  "failures": {
+    "by_type": {},
+    "count": 0,
+    "share": 0.0
+  },
+  "gates": [
+    {
+      "name": "equivalent_share",
+      "pass": true,
+      "rule": "equivalent basis under 25% of records",
+      "value": 0.0833
+    },
+    {
+      "name": "clear_per_facet_value",
+      "pass": false,
+      "rule": "at least 200 clear-basis records for every facet value",
+      "short": [
+        "account_mix=all (1)",
+        "account_mix=cash_only (4)",
+        "account_mix=fixed_income (3)",
+        "account_mix=hsa (0)",
+        "account_mix=pretax (1)",
+        "account_mix=pretax_roth (0)",
+        "account_mix=taxable_lots (2)",
+        "allocation=all_equity (3)",
+        "allocation=balanced (2)",
+        "allocation=conservative (5)",
+        "allocation=equity_heavy (1)",
+        "children=none (5)",
+        "children=school_age (3)",
+        "children=teens (2)",
+        "children=young (1)",
+        "debts=car_loan (3)",
+        "debts=credit_card (1)",
+        "debts=mixed (3)",
+        "debts=none (2)",
+        "debts=student_loan (2)",
+        "economy=baseline (3)",
+        "economy=higher_returns (3)",
+        "economy=low_inflation (2)",
+        "economy=lower_returns (3)",
+        "event=early_retirement (1)",
+        "event=home_purchase (2)",
+        "event=job_change (1)",
+        "event=job_loss (1)",
+        "event=large_expense (5)",
+        "event=new_child (0)",
+        "event=none (1)",
+        "health=employer (2)",
+        "health=employer_hdhp (2)",
+        "health=marketplace (4)",
+        "health=medicare (3)",
+        "household=couple_one_earner (4)",
+        "household=couple_two_earners (2)",
+        "household=single (5)",
+        "housing=owner_free_clear (2)",
+        "housing=owner_mortgage (2)",
+        "housing=plans_to_buy (4)",
+        "housing=renter (3)",
+        "income_level=high (2)",
+        "income_level=low (5)",
+        "income_level=moderate (1)",
+        "income_level=very_high (3)",
+        "income_type=bonus (3)",
+        "income_type=pension (4)",
+        "income_type=salary (2)",
+        "income_type=self_employed (0)",
+        "income_type=social_security (1)",
+        "income_type=stock_comp (1)",
+        "insurance=long_term_care (4)",
+        "insurance=none (2)",
+        "insurance=term_life (2)",
+        "insurance=term_life_disability (1)",
+        "insurance=whole_life (2)",
+        "life_stage=early_career (2)",
+        "life_stage=late_career (1)",
+        "life_stage=mid_career (1)",
+        "life_stage=pre_retirement (3)",
+        "life_stage=retired (4)",
+        "savings_level=ahead (2)",
+        "savings_level=behind (3)",
+        "savings_level=none (3)",
+        "savings_level=on_track (3)",
+        "spending_pressure=balanced (5)",
+        "spending_pressure=comfortable (1)",
+        "spending_pressure=overextended (1)",
+        "spending_pressure=stretched (4)",
+        "state=CA (1)",
+        "state=FL (2)",
+        "state=IL (1)",
+        "state=MA (2)",
+        "state=NC (0)",
+        "state=NY (1)",
+        "state=PA (1)",
+        "state=TX (2)",
+        "state=WA (1)"
+      ],
+      "value": 0
+    },
+    {
+      "name": "no_viable_share",
+      "pass": true,
+      "rule": "no_viable basis under 3% of records",
+      "value": 0.0
+    }
+  ],
+  "headroom": {
+    "cut_short": 0,
+    "ladders": 11,
+    "left_out": 5,
+    "left_out_by_lever": {
+      "retirement": 5,
+      "spending": 0
+    },
+    "note": "'not_evaluated' counts ladders the budget cut short (unknown, never zero); ladders the budget's headroom setting left out never ran and are counted in 'left_out', not in the value counts",
+    "on_track_records": 6,
+    "retirement_years": {},
+    "share_cut_short": 0.0,
+    "share_left_out": 0.4545,
+    "spending_pct": {
+      "10": 1,
+      "100": 1,
+      "20": 2,
+      "30": 1,
+      "5": 1
+    }
+  },
+  "labels": {
+    "headroom_retirement": {
+      "not_applicable": 8,
+      "not_evaluated": 4
+    },
+    "headroom_spending": {
+      "not_applicable": 6,
+      "usable": 6
+    },
+    "plan": {
+      "usable": 12
+    },
+    "remedy": {
+      "not_applicable": 6,
+      "not_evaluated": 1,
+      "usable": 5
+    },
+    "status_after": {
+      "usable": 12
+    },
+    "status_before": {
+      "usable": 12
+    }
+  },
+  "labels_not_evaluated": {
+    "headroom_retirement": {
+      "budget": 0,
+      "left_out": 4
+    },
+    "headroom_spending": {
+      "budget": 0,
+      "left_out": 0
+    },
+    "plan": {
+      "budget": 0,
+      "left_out": 0
+    },
+    "remedy": {
+      "budget": 1,
+      "left_out": 0
+    },
+    "status_after": {
+      "budget": 0,
+      "left_out": 0
+    },
+    "status_before": {
+      "budget": 0,
+      "left_out": 0
+    }
+  },
+  "next_step_families": {
+    "alloc": 2,
+    "extra": 2,
+    "k401": 1,
+    "none": 2,
+    "roth": 1,
+    "sweep": 4
+  },
+  "plan_steps": {
+    "0": 1,
+    "1": 5,
+    "2": 2,
+    "3": 3,
+    "4": 1
+  },
+  "profiles": {
+    "balanced": 4,
+    "legacy": 1,
+    "security_first": 4,
+    "spend_more": 3
+  },
+  "remedies": {
+    "needed": 6,
+    "not_evaluated": 1,
+    "share_needed": 0.5,
+    "share_sufficient_of_needed": 0.5,
+    "sufficient": 3
+  },
+  "run": {
+    "budget": {
+      "alpha": 0.05,
+      "confirm_max": 96,
+      "confirm_trials": 24,
+      "evaluation_trials": 64,
+      "headroom": "spending",
+      "max_attempts": 6,
+      "max_steps": 4,
+      "max_trials": 1600,
+      "profile_allowance": 600,
+      "promising_per_target": 1,
+      "screen_max": 32,
+      "screen_pilot": 4,
+      "screen_start": 8,
+      "status_level": 0.9
+    },
+    "budget_name": "dataset",
+    "households": 12,
+    "profile_policy": "one",
+    "root_seed": 0,
+    "scenario": "stochastic",
+    "split": "train",
+    "trial_seed": 0
+  },
+  "split_rule": {
+    "buckets": {
+      "heldout_combo": [
+        900,
+        950
+      ],
+      "heldout_economy": [
+        950,
+        1000
+      ],
+      "test": [
+        800,
+        900
+      ],
+      "train": [
+        0,
+        700
+      ],
+      "validation": [
+        700,
+        800
+      ]
+    },
+    "description": "each household seed belongs to one split by a hash of the seed (bucket 0..999); a split's households are the seeds of household_seed(root_seed, i), i = 0, 1, ..., in its bucket"
+  },
+  "split_sizes": {
+    "train": {
+      "households": 12,
+      "records": 12
+    }
+  },
+  "status_after": {
+    "at_risk": 0.4167,
+    "failing": 0.0833,
+    "on_track": 0.5
+  },
+  "status_before": {
+    "at_risk": 0.4167,
+    "failing": 0.0833,
+    "on_track": 0.5
+  },
+  "trial_seeding": {
+    "description": "each household's trial root seed is household_trial_root(run trial seed, household seed), a SHA-256 hash of the two: households are searched on economies of their own",
+    "rule": "per_household"
+  },
+  "versions": {
+    "generator": [
+      6
+    ],
+    "record": [
+      3
+    ],
+    "result": [
+      7
+    ]
+  },
+  "violations": {
+    "by_kind": {
+      "headroom": {
+        "ladders": 6,
+        "with_violations": 0
+      },
+      "remedy": {
+        "ladders": 14,
+        "with_violations": 0
+      }
+    },
+    "ladders": 20,
+    "note": "a violation is a trial short at an earlier ladder level but not at a later one on the same seed: a break of the monotonicity the ladder walk's error bound rests on",
+    "share_with_violations": 0.0,
+    "trials": 0,
+    "with_violations": 0
+  }
+}
