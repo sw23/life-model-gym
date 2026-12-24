@@ -1,0 +1,856 @@
+{
+ "about": "Descriptions written by hand (not by the describer) for generated validation households 300-311 of root seed 0, and the facts each text states. Synthetic only.",
+ "cases": [
+  {
+   "split": "validation",
+   "household_seed": 9191149835273153147,
+   "style": "casual first person, rambling",
+   "text": "Hi! My wife and I live in North Carolina. I'm 60 and still working full time, about 95k a year in salary, no bonus. She's 63 and doesn't work outside the home. I'd like to keep going until 67. We'll both start Social Security at 67, and my wife plans to take the spousal benefit. Our son is 11; we figure he costs us about $700 a month on top of everything else, and we're hoping to cover around 27k a year when he goes to college. The house is paid off and worth roughly $306,000. We put about 3 grand a month toward regular living costs. There's about $2,500 on a credit card at 19.37%; we pay $90 a month on it. Checking has 8 thousand, and the savings account is empty at the moment. I pay $135 a month for health insurance through work.\n",
+   "stated": {
+    "state": "NC",
+    "adults": [
+     {
+      "age": 60,
+      "work": "employee",
+      "pay_annual": 95000,
+      "bonus_pct": 0,
+      "health_premium_monthly": 135,
+      "retirement_age": 67,
+      "social_security": {
+       "claim_age": 67
+      }
+     },
+     {
+      "age": 63,
+      "sex": "female",
+      "work": "not_working",
+      "social_security": {
+       "claim_age": 67,
+       "spousal_benefit": true
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 11,
+      "annual_cost": 8400,
+      "college_annual": 27000
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 306000,
+     "has_mortgage": false
+    },
+    "spending": {
+     "living_annual": 36000
+    },
+    "debts": [
+     {
+      "kind": "credit_card",
+      "balance": 2500,
+      "rate_pct": 19.37,
+      "payment_monthly": 90
+     }
+    ],
+    "cash": {
+     "checking_balance": 8000,
+     "savings_balance": 0
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 6248179725606822559,
+   "style": "terse notes",
+   "text": "- 34, single guy, Pennsylvania\n- self-employed, business clears ~87k/yr\n- SEP IRA: $188.8k, I put 8% of profit in each year\n- want to retire at 64, maybe as early as 57\n- SS at 70\n- ACA plan now, $10,400 a year before subsidy, deductible 1,700\n- term life: 460k, 30 years, $29/mo\n- disability policy, $95 a month, pays 60% of income\n- one kid, 15\n- house worth 260k, mortgage ~121.5k left at 3.47%, about 20 years and 7 months to go\n- HOA $400/mo\n- card: 3,600 balance, 18.18%\n- checking 16.1k\n",
+   "stated": {
+    "state": "PA",
+    "adults": [
+     {
+      "age": 34,
+      "sex": "male",
+      "work": "self_employed",
+      "pay_annual": 87000,
+      "retirement_age": 64,
+      "early_retirement_age": 57,
+      "ira": {
+       "balance": 188800,
+       "sep_contrib_pct": 8
+      },
+      "social_security": {
+       "claim_age": 70
+      },
+      "marketplace_plan": {
+       "covered_now": true,
+       "premium_annual": 10400,
+       "deductible": 1700
+      },
+      "life_insurance": {
+       "policy": "term",
+       "death_benefit": 460000,
+       "term_years": 30,
+       "premium_monthly": 29
+      },
+      "disability_insurance": {
+       "premium_annual": 1140,
+       "benefit_pct": 60
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 15
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 260000,
+     "has_mortgage": true,
+     "hoa_monthly": 400,
+     "mortgage": {
+      "balance": 121500,
+      "rate_pct": 3.47,
+      "months_left": 247
+     }
+    },
+    "debts": [
+     {
+      "kind": "credit_card",
+      "balance": 3600,
+      "rate_pct": 18.18
+     }
+    ],
+    "cash": {
+     "checking_balance": 16100
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 5384421314165628204,
+   "style": "first person, plain, a pay change",
+   "text": "We're a young couple in Washington state. I'm 25 and my husband is 24. I make $115,000 a year at work; my pay will drop to about 102.5k next year when I switch to a four-day week. My husband earns 72.5k. Neither of us gets a bonus. I pay $215 a month for health coverage through my employer, and his is free. We both want to retire at 64 and take Social Security at 65. My job has a pension: 1.15% of final salary for each year of service, and I have 2 years in. I carry a 20-year term life policy for $1.38 million at $112 a month. We own our house outright (worth about 473k). Our daughter is 4 and costs about 950 a month. My student loan is down to $63,020 at 7.72%, with 98 payments left. We spend roughly $7,875 a month on living expenses. Checking: $17k. Savings: $19.5k earning 4.47%.\n",
+   "stated": {
+    "state": "WA",
+    "adults": [
+     {
+      "age": 25,
+      "work": "employee",
+      "pay_annual": 115000,
+      "bonus_pct": 0,
+      "health_premium_monthly": 215,
+      "retirement_age": 64,
+      "pay_change": {
+       "year": 2027,
+       "pay_annual": 102500
+      },
+      "pension": {
+       "multiplier_pct": 1.15,
+       "years_of_service": 2
+      },
+      "social_security": {
+       "claim_age": 65
+      },
+      "life_insurance": {
+       "policy": "term",
+       "term_years": 20,
+       "death_benefit": 1380000,
+       "premium_monthly": 112
+      }
+     },
+     {
+      "age": 24,
+      "sex": "male",
+      "work": "employee",
+      "pay_annual": 72500,
+      "bonus_pct": 0,
+      "health_premium_monthly": 0,
+      "retirement_age": 64,
+      "social_security": {
+       "claim_age": 65
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 4,
+      "annual_cost": 11400
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 473000,
+     "has_mortgage": false
+    },
+    "debts": [
+     {
+      "kind": "student_loan",
+      "balance": 63020,
+      "rate_pct": 7.72,
+      "months_left": 98
+     }
+    ],
+    "spending": {
+     "living_annual": 94500
+    },
+    "cash": {
+     "checking_balance": 17000,
+     "savings_balance": 19500,
+     "savings_interest_pct": 4.47
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 8984556991818882280,
+   "style": "planner's notes, third person ('client', 'her husband')",
+   "text": "Client is a 64-year-old woman living in Illinois, still employed, salary $62,000, no bonus. Her husband (59) is not employed. They rent for $760 a month. She has $299,600 in her 401(k), contributes 5%, and there is no employer match. Her HSA holds $42,800 (family coverage); she adds $2,150 a year and the employer adds $800. She plans to retire at 67 and claim Social Security at 68; he will claim at 63 and take the spousal benefit. He has an IRA with $4,100. Credit card: $10,700 at 25.66%, paying $520 monthly. Living expenses about $18,500 per year. Checking $9,900. Everything is invested in stocks. They have no children.\n",
+   "stated": {
+    "state": "IL",
+    "adults": [
+     {
+      "age": 64,
+      "sex": "female",
+      "work": "employee",
+      "pay_annual": 62000,
+      "bonus_pct": 0,
+      "retirement_age": 67,
+      "employer_hsa_annual": 800,
+      "k401": {
+       "pretax_balance": 299600,
+       "pretax_contrib_pct": 5,
+       "match": []
+      },
+      "hsa": {
+       "balance": 42800,
+       "coverage": "family",
+       "contribution_annual": 2150
+      },
+      "social_security": {
+       "claim_age": 68
+      }
+     },
+     {
+      "age": 59,
+      "sex": "male",
+      "work": "not_working",
+      "ira": {
+       "balance": 4100
+      },
+      "social_security": {
+       "claim_age": 63,
+       "spousal_benefit": true
+      }
+     }
+    ],
+    "children": [],
+    "housing": {
+     "kind": "rent",
+     "rent_monthly": 760
+    },
+    "debts": [
+     {
+      "kind": "credit_card",
+      "balance": 10700,
+      "rate_pct": 25.66,
+      "payment_monthly": 520
+     }
+    ],
+    "spending": {
+     "living_annual": 18500
+    },
+    "cash": {
+     "checking_balance": 9900
+    },
+    "allocation": {
+     "equity_pct": 100
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 3325020214547089902,
+   "style": "one run-on paragraph, lower case",
+   "text": "ok so me and my husband are in new york, im 62 and he's 64. i work part time for about 27.5k a year, he makes 12,500 doing odd hours at a shop, neither of us has a bonus or pays anything for health insurance through work since we're both on marketplace plans already (mine is 9000 a year before the credit, his is 9800). my 401k has 426,300 in it and 98,700 of that is roth, his has about 193,700 with 44,800 roth. i put in 3% and he puts in 2%. i'm planning to work till 68, he wants to stop at 65, and we'll both claim social security at 67. house is paid off, worth around 111k. still have a private student loan, 23,060 left at 6.59% with 126 payments to go. we spend maybe 13 grand a year on day to day stuff. we've got 26,100 in checking and nothing in savings.\n",
+   "stated": {
+    "state": "NY",
+    "adults": [
+     {
+      "age": 62,
+      "work": "employee",
+      "pay_annual": 27500,
+      "bonus_pct": 0,
+      "health_premium_monthly": 0,
+      "retirement_age": 68,
+      "k401": {
+       "pretax_balance": 327600,
+       "roth_balance": 98700,
+       "pretax_contrib_pct": 3
+      },
+      "marketplace_plan": {
+       "covered_now": true,
+       "premium_annual": 9000
+      },
+      "social_security": {
+       "claim_age": 67
+      }
+     },
+     {
+      "age": 64,
+      "sex": "male",
+      "work": "employee",
+      "pay_annual": 12500,
+      "bonus_pct": 0,
+      "health_premium_monthly": 0,
+      "retirement_age": 65,
+      "k401": {
+       "pretax_balance": 148900,
+       "roth_balance": 44800,
+       "pretax_contrib_pct": 2
+      },
+      "marketplace_plan": {
+       "covered_now": true,
+       "premium_annual": 9800
+      },
+      "social_security": {
+       "claim_age": 67
+      }
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 111000,
+     "has_mortgage": false
+    },
+    "debts": [
+     {
+      "kind": "student_loan",
+      "balance": 23060,
+      "rate_pct": 6.59,
+      "months_left": 126,
+      "loan_type": "private"
+     }
+    ],
+    "spending": {
+     "living_annual": 13000
+    },
+    "cash": {
+     "checking_balance": 26100,
+     "savings_balance": 0
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 8879464311600413627,
+   "style": "question and answer",
+   "text": "Where do you live? Washington.\nWho is in the household? Me (68) and my wife (72). We're both retired; I retired at 63 and so did she.\nIncome? I get a pension of $18,200 a year that goes up 1.1% each year. We both claimed Social Security at 63.\nSavings and investments? My IRA has $10,700 and hers has $4,800. We also have a brokerage account worth about $11,500, of which $5,000 is what we put in.\nHome? We own it, worth about $51,000, no mortgage.\nDebts? A car loan: $16,580 left at 6.23%, 53 months to go.\nHealth insurance? We both buy marketplace coverage now. Mine is $5,800 a year before the subsidy, hers $7,800.\nLife insurance? I have a 20-year term policy for $360,000 costing $91 a month.\nSpending? About $1,500 a month.\nCash? $11,900 in checking.\n",
+   "stated": {
+    "state": "WA",
+    "adults": [
+     {
+      "age": 68,
+      "work": "retired",
+      "retirement_age": 63,
+      "pension": {
+       "benefit_annual": 18200,
+       "cola_pct": 1.1
+      },
+      "ira": {
+       "balance": 10700
+      },
+      "social_security": {
+       "claim_age": 63
+      },
+      "marketplace_plan": {
+       "covered_now": true,
+       "premium_annual": 5800
+      },
+      "life_insurance": {
+       "policy": "term",
+       "term_years": 20,
+       "death_benefit": 360000,
+       "premium_monthly": 91
+      }
+     },
+     {
+      "age": 72,
+      "sex": "female",
+      "work": "retired",
+      "retirement_age": 63,
+      "ira": {
+       "balance": 4800
+      },
+      "social_security": {
+       "claim_age": 63
+      },
+      "marketplace_plan": {
+       "covered_now": true,
+       "premium_annual": 7800
+      }
+     }
+    ],
+    "brokerage": {
+     "value": 11500,
+     "cost_basis": 5000
+    },
+    "housing": {
+     "kind": "own",
+     "home_value": 51000,
+     "has_mortgage": false
+    },
+    "debts": [
+     {
+      "kind": "car_loan",
+      "balance": 16580,
+      "rate_pct": 6.23,
+      "months_left": 53
+     }
+    ],
+    "spending": {
+     "living_annual": 18000
+    },
+    "cash": {
+     "checking_balance": 11900
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 1347855277884184728,
+   "style": "third person, no names ('single dad', 'he')",
+   "text": "Single dad, 28, in Pennsylvania. Runs his own landscaping business, which nets about $3,500 a month. Two kids, 10 and 7. The older one costs around $3,100 a year and the younger $2,500; he'd like to put $10,000 a year toward the older one's college and $8,000 for the younger. Owns his house (about $137k, bought for $113k), no mortgage, property tax around 0.79%. Car loan: started at $18,000 over 60 months in January 2025, 3.97%. Has an ACA plan at $8,900 a year, deductible $4,800. Term life for $250,000, $22 a month. Plans to retire at 66 and claim Social Security then too. Spends about 14.5k a year. Checking account: $11,200.\n",
+   "stated": {
+    "state": "PA",
+    "adults": [
+     {
+      "age": 28,
+      "sex": "male",
+      "work": "self_employed",
+      "pay_annual": 42000,
+      "retirement_age": 66,
+      "social_security": {
+       "claim_age": 66
+      },
+      "marketplace_plan": {
+       "covered_now": true,
+       "premium_annual": 8900,
+       "deductible": 4800
+      },
+      "life_insurance": {
+       "policy": "term",
+       "death_benefit": 250000,
+       "premium_monthly": 22
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 10,
+      "annual_cost": 3100,
+      "college_annual": 10000
+     },
+     {
+      "age": 7,
+      "annual_cost": 2500,
+      "college_annual": 8000
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 137000,
+     "purchase_price": 113000,
+     "has_mortgage": false,
+     "property_tax_pct": 0.79
+    },
+    "debts": [
+     {
+      "kind": "car_loan",
+      "original_amount": 18000,
+      "term_months": 60,
+      "origination": "2025-01",
+      "rate_pct": 3.97
+     }
+    ],
+    "spending": {
+     "living_annual": 14500
+    },
+    "cash": {
+     "checking_balance": 11200
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 4091755629663054366,
+   "style": "bullets, the state left out",
+   "text": "* Age 32, male, not married, one child (age 4)\n* Salary 77,500; no bonus; stock grants of $25k each year vesting over 4 years\n* 401(k): $256,000, I contribute 14%, employer matches 100% up to 4%\n* HSA: $67k, family plan, I add $1,000/yr and my employer adds $500/yr\n* Health premium through work: $290/mo\n* Retire at 64, or at 55 if things go well\n* Child costs about $6,700/yr, college maybe $14k/yr\n* House: worth 167,000, paid off\n* Car loan 32,843 at 9.47%, 50 payments left; credit card 2,700 at 21.38%, paying 180 a month\n* Spending ~17.5k a year; would drop to 74% in retirement\n* Checking 17.1k, savings empty\n* 55% stocks / 45% bonds\n",
+   "stated": {
+    "adults": [
+     {
+      "age": 32,
+      "sex": "male",
+      "work": "employee",
+      "pay_annual": 77500,
+      "bonus_pct": 0,
+      "stock": {
+       "refresher_annual": 25000,
+       "vesting_years": 4
+      },
+      "k401": {
+       "pretax_balance": 256000,
+       "pretax_contrib_pct": 14,
+       "match": [
+        {
+         "match_pct": 100,
+         "up_to_pay_pct": 4
+        }
+       ]
+      },
+      "hsa": {
+       "balance": 67000,
+       "coverage": "family",
+       "contribution_annual": 1000
+      },
+      "employer_hsa_annual": 500,
+      "health_premium_monthly": 290,
+      "retirement_age": 64,
+      "early_retirement_age": 55
+     }
+    ],
+    "children": [
+     {
+      "age": 4,
+      "annual_cost": 6700,
+      "college_annual": 14000
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 167000,
+     "has_mortgage": false
+    },
+    "debts": [
+     {
+      "kind": "car_loan",
+      "balance": 32843,
+      "rate_pct": 9.47,
+      "months_left": 50
+     },
+     {
+      "kind": "credit_card",
+      "balance": 2700,
+      "rate_pct": 21.38,
+      "payment_monthly": 180
+     }
+    ],
+    "spending": {
+     "living_annual": 17500,
+     "retirement_ratio_pct": 74
+    },
+    "cash": {
+     "checking_balance": 17100,
+     "savings_balance": 0
+    },
+    "allocation": {
+     "equity_pct": 55,
+     "bond_pct": 45
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 3941954049516666293,
+   "style": "long prose with a correction",
+   "text": "I'm a 40-year-old single mom in Illinois with three kids: 12, 10 and 8. I earn $90,500 a year plus a bonus that's usually 7%, though my pay will go down to $80,000 in 2029 when I move to a part-time role. Health insurance costs me $375 a month through work. My 401(k) has $188,300. I'm not putting anything in right now, even though the company matches dollar for dollar up to 6%. I rent for $1,260 a month but want to buy a place next year, around $205,000 with about $37,100 down at roughly 5.96% for 30 years. I keep $66,600 in checking, and I have a taxable brokerage account worth $201,700. The kids cost me roughly 4,600, 3,700 and 4,200 a year respectively, and the youngest also needs $2,500 a year of after-school care. I'd love to retire at 60 and start Social Security at 62. Our everyday spending is about 2,500 a month, sorry, closer to $2,460. No debts at all.\n",
+   "stated": {
+    "state": "IL",
+    "adults": [
+     {
+      "age": 40,
+      "sex": "female",
+      "work": "employee",
+      "pay_annual": 90500,
+      "bonus_pct": 7,
+      "health_premium_monthly": 375,
+      "retirement_age": 60,
+      "pay_change": {
+       "year": 2029,
+       "pay_annual": 80000
+      },
+      "k401": {
+       "pretax_balance": 188300,
+       "pretax_contrib_pct": 0,
+       "match": [
+        {
+         "match_pct": 100,
+         "up_to_pay_pct": 6
+        }
+       ]
+      },
+      "social_security": {
+       "claim_age": 62
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 12,
+      "annual_cost": 4600
+     },
+     {
+      "age": 10,
+      "annual_cost": 3700
+     },
+     {
+      "age": 8,
+      "annual_cost": 4200,
+      "care_annual": 2500
+     }
+    ],
+    "housing": {
+     "kind": "rent",
+     "rent_monthly": 1260
+    },
+    "plans": {
+     "home_purchase": {
+      "year": 2027,
+      "price": 205000,
+      "down_payment": 37100,
+      "rate_pct": 5.96,
+      "term_years": 30
+     }
+    },
+    "cash": {
+     "checking_balance": 66600
+    },
+    "brokerage": {
+     "value": 201700
+    },
+    "spending": {
+     "living_annual": 29520
+    },
+    "debts": []
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 4819232006633411582,
+   "style": "third person with the placeholder names, formal",
+   "text": "Household summary. Adult 1 (31, male) works as a warehouse supervisor earning $35,500 per year with no bonus, and pays $95 monthly for health coverage at work. Adult 2 (27, female) stays home with their three children, aged 10, 8 and 7, each costing around $75 a month. They live in Florida in a home valued at $52,000 with a mortgage balance of $29,922 at 4.46% and 268 monthly payments remaining. Adult 1's 401(k) holds $65,000; he contributes 5% and the employer matches 50% of the first 6%. Adult 2 has a $2,500 IRA. Adult 1 plans to retire at 66 and claim Social Security at 70; Adult 2 will claim at 63 using the spousal benefit. Credit card: $1,200 at 27.16%, $50/month. Living costs are $1,000 per month. Checking $5,300; savings account at zero.\n",
+   "stated": {
+    "state": "FL",
+    "adults": [
+     {
+      "age": 31,
+      "sex": "male",
+      "work": "employee",
+      "pay_annual": 35500,
+      "bonus_pct": 0,
+      "health_premium_monthly": 95,
+      "retirement_age": 66,
+      "k401": {
+       "pretax_balance": 65000,
+       "pretax_contrib_pct": 5,
+       "match": [
+        {
+         "match_pct": 50,
+         "up_to_pay_pct": 6
+        }
+       ]
+      },
+      "social_security": {
+       "claim_age": 70
+      }
+     },
+     {
+      "age": 27,
+      "sex": "female",
+      "work": "not_working",
+      "ira": {
+       "balance": 2500
+      },
+      "social_security": {
+       "claim_age": 63,
+       "spousal_benefit": true
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 10,
+      "annual_cost": 900
+     },
+     {
+      "age": 8,
+      "annual_cost": 900
+     },
+     {
+      "age": 7,
+      "annual_cost": 900
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 52000,
+     "has_mortgage": true,
+     "mortgage": {
+      "balance": 29922,
+      "rate_pct": 4.46,
+      "months_left": 268
+     }
+    },
+    "debts": [
+     {
+      "kind": "credit_card",
+      "balance": 1200,
+      "rate_pct": 27.16,
+      "payment_monthly": 50
+     }
+    ],
+    "spending": {
+     "living_annual": 12000
+    },
+    "cash": {
+     "checking_balance": 5300,
+     "savings_balance": 0
+    }
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 7390800845543939307,
+   "style": "very short, spending and cash left out",
+   "text": "Massachusetts. Me 61, husband 55. I work (27k/yr, no bonus, $95 a month for health insurance), he doesn't. Two kids, 12 and 11. House is ours, about 64k, no mortgage. Small car loan left, around 2,500 at 6.47%, 14 months. I'll retire at 68 and claim SS at 67; he claims at 63 on my record. I have a whole life policy, $60k death benefit, $43 a month. My 401(k) is 56.2k including 14.7k Roth.\n",
+   "stated": {
+    "state": "MA",
+    "adults": [
+     {
+      "age": 61,
+      "work": "employee",
+      "pay_annual": 27000,
+      "bonus_pct": 0,
+      "health_premium_monthly": 95,
+      "retirement_age": 68,
+      "social_security": {
+       "claim_age": 67
+      },
+      "life_insurance": {
+       "policy": "whole",
+       "death_benefit": 60000,
+       "premium_monthly": 43
+      },
+      "k401": {
+       "pretax_balance": 41500,
+       "roth_balance": 14700
+      }
+     },
+     {
+      "age": 55,
+      "sex": "male",
+      "work": "not_working",
+      "social_security": {
+       "claim_age": 63,
+       "spousal_benefit": true
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 12
+     },
+     {
+      "age": 11
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 64000,
+     "has_mortgage": false
+    },
+    "debts": [
+     {
+      "kind": "car_loan",
+      "balance": 2500,
+      "rate_pct": 6.47,
+      "months_left": 14
+     }
+    ]
+   }
+  },
+  {
+   "split": "validation",
+   "household_seed": 8681040441494943233,
+   "style": "chatty email with other people's numbers",
+   "text": "Hello, some context before our call. I'm 50, a single dad of two (a 3-year-old and a newborn), living in California. My brother just retired at 58 with a big pension, which got me thinking. I make $254,500 a year, no bonus, and pay $235 monthly toward my work health plan. I only put 2% into my 401(k) (the employer matches 100% of the first 3% and 50% of the next 2%) and I honestly haven't built up a balance yet. The kids cost about $20,100 and $16,700 a year. I'd like to help the older one with $31,000 a year for college. We have a house worth $429,000 with $168,000 left on the mortgage at 3.76% and roughly 20 years left. I'm planning to move in 2028: about a $477,000 place, $99,900 down, 15-year mortgage at 6.55%. Daily spending is around $4,400 a month. I also have long-term-care insurance that costs $280 a month. I'd retire at 68 and claim Social Security at 67. A friend of mine pays 1,200 a month for daycare, glad that's not us.\n",
+   "stated": {
+    "state": "CA",
+    "adults": [
+     {
+      "age": 50,
+      "sex": "male",
+      "work": "employee",
+      "pay_annual": 254500,
+      "bonus_pct": 0,
+      "health_premium_monthly": 235,
+      "retirement_age": 68,
+      "k401": {
+       "pretax_balance": 0,
+       "pretax_contrib_pct": 2,
+       "match": [
+        {
+         "match_pct": 100,
+         "up_to_pay_pct": 3
+        },
+        {
+         "match_pct": 50,
+         "up_to_pay_pct": 2
+        }
+       ]
+      },
+      "ltc_insurance": {
+       "premium_annual": 3360
+      },
+      "social_security": {
+       "claim_age": 67
+      }
+     }
+    ],
+    "children": [
+     {
+      "age": 3,
+      "annual_cost": 20100,
+      "college_annual": 31000
+     },
+     {
+      "age": 0,
+      "annual_cost": 16700
+     }
+    ],
+    "housing": {
+     "kind": "own",
+     "home_value": 429000,
+     "has_mortgage": true,
+     "mortgage": {
+      "balance": 168000,
+      "rate_pct": 3.76,
+      "months_left": 240
+     }
+    },
+    "plans": {
+     "home_purchase": {
+      "year": 2028,
+      "price": 477000,
+      "down_payment": 99900,
+      "term_years": 15,
+      "rate_pct": 6.55
+     }
+    },
+    "spending": {
+     "living_annual": 52800
+    }
+   }
+  }
+ ]
+}
