@@ -1,7 +1,7 @@
-# planning/lab/intake: scoring and training the readers of a description
+# Scoring and training the readers of a description
 
-Generated descriptions with known answers, a harness that scores any reader against them, and the fine-tuning of the model
-the [intake](../../intake/README.md) uses. Everything works on generated households, drawn from the seeds of a named split
+`src/life_model_gym/intake_lab/` holds generated descriptions with known answers, a harness that scores any reader against
+them, and the fine-tuning of the model the [intake](intake.md) uses. Everything works on generated households, drawn from the seeds of a named split
 and never from a file; every path goes through `require_synthetic_source`, and every command runs under
 `network_disabled()`.
 
@@ -15,7 +15,7 @@ and never from a file; every path goes through `require_synthetic_source`, and e
 | `pairs.py`, `finetune_data.py` | description/target pairs, and the training examples made from them |
 | `finetune.py` | training and scoring an adapter |
 | `hybrid.py`, `end_to_end.py` | two readers combined; a reader scored through to the household's projection |
-| `__main__.py` | `python -m planning.lab.intake score / describe / round-trip / ablate / pairs` |
+| `__main__.py` | `python -m life_model_gym.intake_lab score / describe / round-trip / ablate / pairs` |
 
 The form, the descriptions and the pairs carry versions (`FORM_VERSION`, `DESCRIBE_VERSION`, `PAIRS_VERSION`, all 2).
 
@@ -56,7 +56,7 @@ Variety, all from the seed:
 
 ## Metrics
 
-`python -m planning.lab.intake score --extractor NAME --split SPLIT --households N` scores an extractor. `NAME` is
+`python -m life_model_gym.intake_lab score --extractor NAME --split SPLIT --households N` scores an extractor. `NAME` is
 `oracle`, `empty`, `pattern` or any `module:function`: a callable from text to a form-shaped dict, or a JSON
 string of one (code fences allowed). Anything else, or an exception, is an unparseable output.
 
@@ -80,6 +80,9 @@ string of one (code fences allowed). Anything else, or an exception, is an unpar
 | `whole_form_rate` | outputs that validate with every stated fact right and nothing invented |
 
 ## Reference scores
+
+The scores in this guide are from December 2026, before the last engine fixes in life-model 0.6.0, and were not repeated
+since. One hand-written description was reworded afterwards; the facts it states are the same.
 
 300 households of each split (root seed 0, one description each, `omit_rate` 0.12, 1,000 bootstrap resamples;
 `score --households 300 --split validation|test`):
@@ -119,7 +122,7 @@ the missing list without giving up its low invented rate.
 
 ## Round trip
 
-Measured with `python -m planning.lab.intake round-trip --households 60 --described` (60 households of each of the five
+Measured with `python -m life_model_gym.intake_lab round-trip --households 60 --described` (60 households of each of the five
 splits, root seed 0):
 
 - **Round trip**: `form_to_spec(spec_to_form(spec), meta=provenance)` reproduces **300 of 300** specs exactly,
@@ -160,7 +163,7 @@ splits, root seed 0):
 ## Training pairs
 
 ```bash
-python -m planning.lab.intake pairs --households 300 --root-seed 0     # planning/data/intake/train_pairs.jsonl
+python -m life_model_gym.intake_lab pairs --households 300 --root-seed 0     # data/intake/train_pairs.jsonl
 ```
 
 - **Contents**: one JSON line per description of a `train` household, written canonically (sorted keys, no
@@ -170,22 +173,22 @@ python -m planning.lab.intake pairs --households 300 --root-seed 0     # plannin
 - **Reproducible**: the file is a function of the root seed, the counts and the code. A test runs
   `assert_seed_reproducible` on `pairs_bytes` (two runs byte-identical, another seed different), and the first
   households do not depend on how many are drawn.
-- **Location**: `planning/data/intake/` is git-ignored by the existing `planning/data/*` rule, so `.gitignore` is
-  unchanged. A path inside `my-models/` is refused.
+- **Location**: `data/intake/` is git-ignored. A path inside `my-models/` is refused.
 
 ## Commands
 
 ```bash
-python -m planning.lab.intake score --extractor pattern --split validation --households 300 --json report.json
-python -m planning.lab.intake describe --split test --index 3 [--json]        # one description and its answers
-python -m planning.lab.intake round-trip --households 60 [--described]          # round trip (and projections)
-python -m planning.lab.intake ablate --households 60 --workers 3              # which defaults matter (about 35 minutes)
-python -m planning.lab.intake pairs --households 300 --root-seed 0
+python -m life_model_gym.intake_lab score --extractor pattern --split validation --households 300 --json report.json
+python -m life_model_gym.intake_lab describe --split test --index 3 [--json]        # one description and its answers
+python -m life_model_gym.intake_lab round-trip --households 60 [--described]          # round trip (and projections)
+python -m life_model_gym.intake_lab ablate --households 60 --workers 3              # which defaults matter (about 35 minutes)
+python -m life_model_gym.intake_lab pairs --households 300 --root-seed 0
 ```
 
 ## Tests
 
-`planning/tests/test_intake_*.py`, all fast (a few seconds together, the 300-household round trip included).
+`tests/intake/` and `tests/intake_lab/`, a few seconds together, the 300-household round trip included. The slow tests
+load a real model, and are skipped when the adapter or the base model is not on the machine.
 
 - **Round trip and validation**: exact on every split, through JSON; rebuilt specs validate with no warnings; specs
   built from only the required facts validate.
@@ -238,7 +241,7 @@ may be, used to train, tune or evaluate anything here.
   - labels as written where the code converts them (an amount copied with its period, a span in years, a
     relative year or age), else the value; a written label is used only when it reads back to the value.
   The file is a function of the root seed, the counts and the options (`dataset_bytes`; a test checks it is
-  byte-identical on regeneration). It goes to `planning/data/intake/` (git-ignored).
+  byte-identical on regeneration). It goes to `data/intake/` (git-ignored).
 - **Training.** LoRA rank 16, alpha 32, dropout 0.05, on every attention and MLP projection of
   `Qwen/Qwen2.5-1.5B-Instruct`, bfloat16 on MPS, AdamW at 1.5e-4 (30-step warm-up, then constant), one
   optimizer step per household, one epoch. The description is encoded once per household and every question
@@ -264,17 +267,17 @@ may be, used to train, tune or evaluate anything here.
   prompt text, the form, describe and data versions, the data seeds, options and the training set's SHA-256,
   the hyper-parameters and the run's cost. `FineTunedModel` refuses (`AdapterMismatch`) an adapter whose
   manifest does not match the code: another base model, prompt version or prompt text, form or describe
-  version. Adapters live under `planning/checkpoints/intake/` (git-ignored): `h600` (600 households),
+  version. Adapters live under `checkpoints/intake/` (git-ignored): `h600` (600 households),
   `h600_step100` and `h600_step300` (its snapshots), `h600_omit` (continued on descriptions that leave out
   more), and `selected` (a copy of `h600_omit`), which the named extractor
-  `planning.lab.intake.finetune:qwen2_5_1_5b_lora` and `python -m planning.intake.review` load.
+  `life_model_gym.intake_lab.finetune:qwen2_5_1_5b_lora` and `python -m life_model_gym.intake.review` load.
 
 ```bash
-python -m planning.lab.intake.finetune data  --households 600 --root-seed 0
-python -m planning.lab.intake.finetune train --households 600 --root-seed 0 --out-dir planning/checkpoints/intake/h600
-python -m planning.lab.intake.finetune score --adapter planning/checkpoints/intake/selected --split validation \
+python -m life_model_gym.intake_lab.finetune data  --households 600 --root-seed 0
+python -m life_model_gym.intake_lab.finetune train --households 600 --root-seed 0 --out-dir checkpoints/intake/h600
+python -m life_model_gym.intake_lab.finetune score --adapter checkpoints/intake/selected --split validation \
     --households 300 --raw raw.jsonl [--phrasing held_out]
-python -m planning.lab.intake score --extractor planning.lab.intake.finetune:qwen2_5_1_5b_lora --split validation --households 60
+python -m life_model_gym.intake_lab score --extractor life_model_gym.intake_lab.finetune:qwen2_5_1_5b_lora --split validation --households 60
 ```
 
 ## Held-out phrasings and hand-written descriptions
@@ -286,7 +289,7 @@ and "$85K") and the "words" money style ("eighty-five thousand"). Adapters are t
 descriptions only, so `phrasing_cases(split, ..., "held_out")` scores them on phrasings they never saw. The
 default descriptions mix both, so the main scores below already include unseen phrasings.
 
-`planning/tests/data/intake_handwritten.json` holds 12 descriptions written by hand, in styles the describer
+`tests/data/intake_handwritten.json` holds 12 descriptions written by hand, in styles the describer
 does not produce (notes, question and answer, a planner's third-person notes, a lower-case run-on paragraph, an
 email), for generated validation households 300-311, with the facts each text states (`handwritten_cases()`).
 Twelve is far too few for a rate: they are a spot check.

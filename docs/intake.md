@@ -1,11 +1,11 @@
-# planning/intake: from a description to a household
+# Intake: from a description to a household
 
-Reads a plain-language description of a household into a form, **asks for what is missing and never invents a value**, has a
-person confirm what was read, and hands the household to the adviser.
+`src/life_model_gym/intake/` reads a plain-language description of a household into a form, **asks for what is missing
+and never invents a value**, has a person confirm what was read, and hands the household to [the adviser](adviser.md).
 
 | Module | What it does |
 |---|---|
-| `session.py` | `python -m planning.intake FILE`: read, review, ask, build, advise |
+| `session.py` | `python -m life_model_gym.intake FILE`: read, review, ask, build, advise |
 | `form.py` | `IntakeForm` and its parts; `spec_to_form`, `form_to_spec`; what is asked for and what is assumed |
 | `extractors.py` | the pattern reader (no model), and the `oracle` and `empty` readers the scoring uses |
 | `model_extractor.py` | the language-model reader: prompts, grounding in the text, assembly of the form |
@@ -13,12 +13,12 @@ person confirm what was read, and hands the household to the adviser.
 | `review.py` | what a person confirms, in order of what is most likely wrong and matters most |
 | `written.py`, `names.py` | numbers, dates, states and months as people write them |
 
-How the readers are scored and the model is trained is in [the lab](../lab/intake/README.md).
+How the readers are scored and the model is trained is in [Scoring and training the readers](intake_lab.md).
 
 ## From a description to advice
 
 ```bash
-python -m planning.intake DESCRIPTION.txt [--extractor model|pattern] [--review N|all] [--unattended]
+python -m life_model_gym.intake DESCRIPTION.txt [--extractor model|pattern] [--review N|all] [--unattended]
     [--profile NAME] [--budget default|quick] [--workers K] [--tradeoffs] [--out REPORT] [--save SESSION]
     [--resume SESSION]
 ```
@@ -39,9 +39,9 @@ python -m planning.intake DESCRIPTION.txt [--extractor model|pattern] [--review 
    "none"; debts by their kinds), the stock and bond mix as "60/40". Then the defaults the builder lists for
    everything else not stated are shown: Enter accepts them all, a number answers one instead.
 5. **Build** the household spec (`form_to_spec`).
-6. **Advise**: `planning.adviser.advise.advise(spec, profile, budget=..., workers=...)`, its public entry point, and its
+6. **Advise**: `life_model_gym.baselines.adviser.advise.advise(spec, profile, budget=..., workers=...)`, its public entry point, and its
    text report. `--tradeoffs` also tries the trade-off remedies, and the limit flags say what the household will not
-   accept, as in `python -m planning.adviser`.
+   accept, as in `python -m life_model_gym.baselines.adviser`.
 
 Before the advice the report says where every value of the household comes from: **confirmed** (or
 **corrected**) by the person in the review, **answered** by them, a **listed default** they accepted, or, only
@@ -52,7 +52,7 @@ only if the builder requires it, else it takes its listed default.
 
 The whole session runs under `network_disabled()`. `--out` (the report) and `--save` (the session, after the
 review and after the questions) are written only where the adviser writes reports
-(`planning.adviser.advise.check_output_path`: refused inside the repository unless git-ignored, and never the
+(`life_model_gym.baselines.adviser.advise.check_output_path`: refused inside the repository unless git-ignored, and never the
 description itself), and the report never over a saved session; `--resume` continues a saved session without asking again, and is refused for another
 description.
 
@@ -76,7 +76,7 @@ budget on one worker (the default budget would have taken about three hours for 
 ## The form
 
 `IntakeForm` is a tree of dataclasses (JSON in and out) in which every field is optional, `null` meaning "not
-stated". Its fields were chosen by reading what `planning/lab/scenarios/build.py` writes into a spec, so the form
+stated". Its fields were chosen by reading what `households/build.py` writes into a spec, so the form
 covers every generated household:
 
 - **household**: `state`; `adults` (the person describing first, then a spouse); `children` (born: `age`; planned:
@@ -170,11 +170,11 @@ field is either stated, required and asked for, or defaulted and listed. Nothing
 ## Which defaults are asked for
 
 A default that can change the advice is asked for, not assumed, and which ones those are is measured
-(`python -m planning.lab.intake ablate --households 60 --workers 3`, `ablation.py`):
+(`python -m life_model_gym.intake_lab ablate --households 60 --workers 3`, `ablation.py`):
 
 - **Measurement**: 300 generated households (60 of each split, root seed 0). For each defaultable field, or a few
   fields that only make sense together, the field is blanked in the household's complete form so its default
-  applies, and the rebuilt spec is projected against the generated one as in the round trip below (every adult
+  applies, and the rebuilt spec is projected against the generated one as in [the round trip](intake_lab.md#round-trip) (every adult
   living to 90; net worth ten years in, lifetime taxes, shortfall years).
 - **What is measured**: the defaults of a thing that is stated, and the two lists the form can state as empty
   (children, debts). An account, policy or plan a description does not mention at all is an omitted fact, not a
@@ -198,7 +198,7 @@ A default that can change the advice is asked for, not assumed, and which ones t
   the adviser's choice (the engine's packaged economy unless the person asks for another), not a fact about the
   household, so it stays a listed default.
 - **Asked for what they cost** (`form.ASKED_FOR_COST` and the savings rate; the measurement is
-  [below](../lab/intake/README.md#what-the-rebuilt-household-costs)): the employer's match ("50% up to 6%", or none), a pension's survivor share
+  [below](intake_lab.md#what-the-rebuilt-household-costs)): the employer's match ("50% up to 6%", or none), a pension's survivor share
   when there is a spouse, and the savings rate even when the account is opened empty, since each year's spare cash is
   swept into it. The ablation passed them over because their median effect is small; for a few households it is not. The
   generated descriptions and the fine-tuned model predate the first two, so a description may leave them unsaid.
@@ -353,7 +353,7 @@ first draft that a person confirms.
 - **Confirmers.** `oracle_confirmer(expected)` answers from a description's expected form (measurement and
   tests). `terminal_confirmer()` reads each item back ("second adult: retirement age = 65, from: '...'"):
   Enter keeps it, "n" says it was not stated, anything else is the right value, read like an answer written in
-  a description ("$2,500 a month", "in 20 years"). `python -m planning.intake.review DESCRIPTION.txt
+  a description ("$2,500 a month", "in 20 years"). `python -m life_model_gym.intake.review DESCRIPTION.txt
   [--budget N]` drafts a description with the selected adapter, offline, and reads it back.
 
 ## Prompt versions
@@ -386,18 +386,22 @@ value whose least likely generated token is below it; the token probabilities ar
 
 ## Running it offline
 
+The model's libraries come with an extra: `pip install 'life-model-gym[intake]'`. The pattern reader needs none of them.
+**The fine-tuned adapter is not published.** Without one in `checkpoints/intake/selected/`, the command stops and names
+`--extractor pattern`; [Fine-tuning](intake_lab.md#fine-tuning) says how to train one.
+
 The models are read from the local Hugging Face cache only. The loader sets `HF_HUB_OFFLINE=1`,
 `TRANSFORMERS_OFFLINE=1` and `HF_HUB_DISABLE_TELEMETRY=1` and passes `local_files_only=True`. A model that is not
 cached raises `ModelNotCached`; nothing is downloaded. Scoring runs under `network_disabled()` like every intake
 command, and a test loads the 135M model under it and checks that no socket was opened.
 
 ```bash
-python -m planning.lab.intake score --extractor planning.intake.model_extractor:qwen2_5_1_5b --split validation --households 60
-python -m planning.lab.intake score --extractor planning.intake.model_extractor:qwen2_5_1_5b_ungrounded --split validation --households 60
+python -m life_model_gym.intake_lab score --extractor life_model_gym.intake.model_extractor:qwen2_5_1_5b --split validation --households 60
+python -m life_model_gym.intake_lab score --extractor life_model_gym.intake.model_extractor:qwen2_5_1_5b_ungrounded --split validation --households 60
 ```
 
 The names are `qwen2_5_1_5b`, `qwen2_5_0_5b` and `smollm2_135m` (prompt version 1), and `qwen2_5_1_5b_v2`
-(version 2), each with an `_ungrounded` twin; `planning.lab.intake.finetune:qwen2_5_1_5b_lora` loads the selected
+(version 2), each with an `_ungrounded` twin; `life_model_gym.intake_lab.finetune:qwen2_5_1_5b_lora` loads the selected
 adapter. In Python,
 `ModelExtractor(LocalModel(name, device=...))` gives one extractor. Its `.variant(grounding=...,
 gate_threshold=...)` scores another setting from the same memoised generations. The device is MPS when available
