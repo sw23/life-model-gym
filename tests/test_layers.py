@@ -13,7 +13,20 @@ import unittest
 
 from life_model_gym.paths import PACKAGE, REPO
 
-ORDER = ("paths", "guards", "actions", "reward", "households", "envs", "oracle", "baselines", "train", "eval")
+ORDER = (
+    "paths",
+    "guards",
+    "actions",
+    "reward",
+    "households",
+    "envs",
+    "oracle",
+    "baselines",
+    "intake",
+    "train",
+    "eval",
+    "intake_lab",
+)
 #: Training libraries, loaded only when a neural policy is trained or played.
 HEAVY = ("torch", "stable_baselines3")
 
