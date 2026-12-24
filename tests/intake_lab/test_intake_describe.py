@@ -5,6 +5,8 @@
 
 """Generated descriptions: determinism, variety, and the bookkeeping of what each text states and leaves out."""
 
+import contextlib
+import io
 import json
 import re
 import unittest
@@ -23,6 +25,7 @@ from life_model_gym.intake.form import (
     is_detail,
     spec_to_form,
 )
+from life_model_gym.intake_lab.__main__ import main
 from life_model_gym.intake_lab.describe import IRRELEVANT, IRRELEVANT_THIRD, describe, description_seed
 
 
@@ -183,3 +186,19 @@ class TestBookkeeping(unittest.TestCase):
             more += len(full) > len(typical)
             self.assertTrue({generic_path(p) for p in full} >= {"adults.count"})
         self.assertGreater(more, 20)
+
+
+class TestCommand(unittest.TestCase):
+    def _output(self, *arguments: str) -> str:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["describe", "--split", "validation", "--index", "1", *arguments]), 0)
+        return out.getvalue()
+
+    def test_describe_prints_the_text_and_its_answers(self):
+        seed = split_household_seeds("validation", 0, 2)[1]
+        expected = describe(spec_to_form(draw_household("validation", seed).spec), description_seed(seed))
+        self.assertTrue(self._output().startswith(expected.text))
+        payload = json.loads(self._output("--json"))
+        self.assertEqual((payload["household_seed"], payload["text"]), (seed, expected.text))
+        self.assertEqual(payload["missing"], expected.missing)

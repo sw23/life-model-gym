@@ -16,9 +16,8 @@ training pairs.
     python -m life_model_gym.intake_lab pairs --households 300 --root-seed 0
 
 Households always come from seeds: ``score`` from an evaluation split (``train`` is refused), ``pairs`` from
-``train``. Every path given to those commands goes through ``require_synthetic_source``; ``advise`` reads the
-household it is asked about, private or not. Every command runs with the network refused. Exit status 2 for a refused
-split or path, or bad arguments.
+``train``. Every path given to a command goes through ``require_synthetic_source``, and every command runs with the
+network refused. Exit status 2 for a refused split or path, or bad arguments.
 """
 
 from __future__ import annotations
@@ -72,9 +71,8 @@ def _score(args: argparse.Namespace) -> int:
 
 def _describe(args: argparse.Namespace) -> int:
     from life_model_gym.households.splits import draw_household, split_household_seeds
+    from life_model_gym.intake.form import form_to_dict, spec_to_form
     from life_model_gym.intake_lab.describe import describe, description_seed
-
-    from .form import form_to_dict, spec_to_form
 
     seed = args.seed
     if seed is None:
