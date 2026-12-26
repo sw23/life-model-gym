@@ -26,6 +26,7 @@ dependencies = [
 
 [project.optional-dependencies]
 train = ["stable-baselines3>=2.7", "torch>=2.6"]
+intake = ["peft>=0.19", "torch>=2.13", "transformers>=5.14"]
 dev = ["hypothesis>=6.100", "pytest>=8", "pytest-xdist>=3.6", "ruff==0.17.7", "scipy>=1.13"]
 
 [project.urls]

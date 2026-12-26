@@ -6,7 +6,7 @@ guide per package.
 ## Commands
 
 ```bash
-pip install -e ".[train,dev]"
+pip install -e ".[train,dev]"                               # add intake for the model that reads descriptions
 python -m pytest -n auto --dist loadgroup -m "not slow"     # minutes; what CI runs, split over several machines
 python -m pytest -n auto --dist loadgroup                   # adds searches and training runs of minutes each
 ruff check . && ruff format --check .
@@ -14,11 +14,11 @@ ruff check . && ruff format --check .
 
 ## Rules
 
-- **Layers.** `actions < reward < households < envs < oracle < baselines < train < eval`. A package never imports a later one,
-  late imports included (`tests/test_layers.py`).
+- **Layers.** `actions < reward < households < envs < oracle < baselines < intake < train < eval < intake_lab`. A package
+  never imports a later one, late imports included (`tests/test_layers.py`).
 - **No real household, ever.** No name, employer or balance of a real person in a file, a test, a commit message or a pull
   request. Training, evaluation and dataset code takes seeds and counts, and calls `guards.require_synthetic_source` on every
-  path it is given. Only the adviser may read a real household's file.
+  path it is given. Only the adviser and the intake session may read a real household's file.
 - **No machine details.** No local paths, host names or processor models.
 - **Results are reported whichever way they fall**, with the sample size and an interval over households.
 - **Choose on `validation`.** `test` and the held-out splits are for numbers that change nothing afterwards.
