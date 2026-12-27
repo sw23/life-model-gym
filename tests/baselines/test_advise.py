@@ -33,7 +33,7 @@ from life_model_gym.baselines.adviser.advise import (
     evaluation_seeds,
     main,
 )
-from life_model_gym.baselines.adviser.advise_text import retire_rule_words, rule_words
+from life_model_gym.baselines.adviser.advise_text import condition_words, retire_rule_words, rule_words
 from life_model_gym.baselines.adviser.reactive import ReactiveBudget, ReactiveResult, reactive_rules
 from life_model_gym.guards import NetworkDisabledError, network_disabled
 from life_model_gym.households import sample_household
@@ -115,6 +115,10 @@ def unverified() -> Advice:
 # --------------------------------------------------------------------------------------------------
 # Steps in words
 # --------------------------------------------------------------------------------------------------
+
+
+def test_a_funding_band_is_described_in_words():
+    assert condition_words("fund8to15") == "savings covering at least 8 and fewer than 15 years of living spending"
 
 
 def test_each_family_is_described_in_words():

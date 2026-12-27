@@ -142,9 +142,12 @@ plans without them.
 |---|---|
 | `ddge15`, `ddge25`, `ddge35` | drawdown is at least 15, 25 or 35 percent |
 | `ddlt15`, `ddlt25`, `ddlt35` | drawdown is below 15, 25 or 35 percent |
-| `fundlt10`, `fundlt15`, `fundlt20` | funding is under 10, 15 or 20 years |
-| `fundge10`, `fundge15`, `fundge20` | funding is 10, 15 or 20 years or more (always, with no spending) |
+| `fundlt<N>` | funding is under N years |
+| `fundge<N>` | funding is N years or more (always, with no spending) |
+| `fund<A>to<B>` | funding is at least A and under B years |
 | `bearge20`, `bearge30`, `bearge40` | market drawdown is at least 20, 30 or 40 percent |
+
+The funding thresholds are 2, 4, 6, 8, 10, 12, 15, 18, 20, 25, 30, 40 and 50 years.
 
 No condition latches: each is decided afresh every year from that year's state, with no hysteresis band. The
 reversible families follow their condition year by year; a band is not needed for them because funding is measured
@@ -166,7 +169,18 @@ the change is in force; `claim`: the year it claims; `retire`: each year it dela
 `TrialRecord.rule_years(token)` reads it. A record without rules has the field empty and serializes exactly as before
 (the key is left out).
 
-**Conflicts.** One rule per family and target: two conditional steps on one lever, or a conditional and an
+**Bands.** Several `spend` steps, or several `alloc` steps of one person, can share the lever when no two of their
+conditions can hold together:
+
+```text
+spend:hh:-20@if-fundlt8+spend:hh:20@if-fund8to15+spend:hh:50@if-fundge15
+```
+
+In a year that moves the household to another band, the written state comes back before the new band's change
+applies, so the order of the steps does not matter. This is what a rule tuned on funding bands does in the
+environment, and such a plan scores the same as the rule on every future.
+
+**Conflicts.** Otherwise one rule per family and target: two conditional steps on one lever, or a conditional and an
 unconditional one (`spend:hh:-5@now+spend:hh:-10@if-ddge25`), raise `ConflictingSteps`. Rules on different
 levers combine and act in plan order on the same evaluation.
 
@@ -182,6 +196,8 @@ levers combine and act in plan order on the same evaluation.
   equity return after a year replaced, each decision up to the January after it is unchanged;
 - records are the same for 1 and 2 worker processes and on repeated runs;
 - every condition and conditional step token round-trips, and the conflicts above raise;
+- a plan with three spending bands and a retirement delay scores what the environment pays the same rule, future by
+  future (`tests/reward/test_score.py`);
 - the guardrail does what it says on a hand-checkable household (spending in a triggered year is the written
   spending times `1 - cut`, and the written spending returns when the condition stops holding), and so does a
   raise (`1 + pct`);
