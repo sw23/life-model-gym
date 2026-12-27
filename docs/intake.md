@@ -3,6 +3,28 @@
 `src/life_model_gym/intake/` reads a plain-language description of a household into a form, **asks for what is missing
 and never invents a value**, has a person confirm what was read, and hands the household to [the adviser](adviser.md).
 
+## Quick start
+
+Write the household down in a text file, in your own words: ages, work and pay, accounts, home, debts, spending and plans.
+Then:
+
+```bash
+pip install "life-model-gym @ git+https://github.com/sw23/life-model-gym"   # 0.1.0a1 on PyPI does not have it yet
+python -m life_model_gym.intake description.txt --extractor pattern
+```
+
+The command reads the file, asks you to confirm what it read, asks for what is missing, and prints the adviser's report.
+The advice takes 10 to 30 minutes on one core (`--workers` divides that, `--budget quick` is shorter). Everything runs
+on your machine with the network disabled, and the description is never changed.
+
+**Two readers.** On generated descriptions, `pattern` reads about 68% of the facts, so expect many questions; it needs
+nothing more. `model`, the default, is a fine-tuned language model that reads about 93%. It needs the package's `intake`
+extra, its base model in the local Hugging Face cache, and the adapter. **The adapter is not published**, so without
+one in `checkpoints/intake/selected/` the command stops and names `--extractor pattern`;
+[Fine-tuning](intake_lab.md#fine-tuning) says how to train one.
+
+## The parts
+
 | Module | What it does |
 |---|---|
 | `session.py` | `python -m life_model_gym.intake FILE`: read, review, ask, build, advise |
@@ -385,10 +407,6 @@ value whose least likely generated token is below it; the token probabilities ar
 (`<section>#p`).
 
 ## Running it offline
-
-The model's libraries come with an extra: `pip install 'life-model-gym[intake]'`. The pattern reader needs none of them.
-**The fine-tuned adapter is not published.** Without one in `checkpoints/intake/selected/`, the command stops and names
-`--extractor pattern`; [Fine-tuning](intake_lab.md#fine-tuning) says how to train one.
 
 The models are read from the local Hugging Face cache only. The loader sets `HF_HUB_OFFLINE=1`,
 `TRANSFORMERS_OFFLINE=1` and `HF_HUB_DISABLE_TELEMETRY=1` and passes `local_files_only=True`. A model that is not

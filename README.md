@@ -102,8 +102,10 @@ Each package has a guide. A package imports only itself and the ones above it.
 | `envs` | The gymnasium environment, yearly or monthly, and its 32 levers | [Environment][environment], [levers][levers], [what their timing is worth][lever_timing] |
 | `oracle` | The search for a household's best proven plan, and datasets of its answers | [Oracle][oracle] |
 | `baselines` | What a policy has to beat: the household unchanged, fixed rules, a tuned rule, the adviser | [Adviser][adviser], [tuned rule][tuned_rule] |
+| `intake` | From a written description of a household to its spec, and to advice | [Intake][intake] |
 | `train` | The rule tuners and a PPO trainer, checked on a problem with a known optimum | [Training][training] |
 | `eval` | Policies scored on held-out households, on the same futures | [Training][training] |
+| `intake_lab` | Scoring and fine-tuning what reads the descriptions | [Scoring the readers][intake_lab] |
 
 ## Judging a Policy
 
@@ -172,6 +174,8 @@ If you use this package in your research, please cite it with the version you ra
 [oracle]: https://github.com/sw23/life-model-gym/blob/main/docs/oracle.md
 [adviser]: https://github.com/sw23/life-model-gym/blob/main/docs/adviser.md
 [tuned_rule]: https://github.com/sw23/life-model-gym/blob/main/docs/tuned_rule.md
+[intake]: https://github.com/sw23/life-model-gym/blob/main/docs/intake.md
 [training]: https://github.com/sw23/life-model-gym/blob/main/docs/training.md
+[intake_lab]: https://github.com/sw23/life-model-gym/blob/main/docs/intake_lab.md
 [license]: https://github.com/sw23/life-model-gym/blob/main/LICENSE
 [agents]: https://github.com/sw23/life-model-gym/blob/main/AGENTS.md
