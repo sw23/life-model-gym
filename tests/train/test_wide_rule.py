@@ -16,7 +16,7 @@ import pytest
 
 from life_model_gym.actions.rules import Observation
 from life_model_gym.baselines.policies import ThresholdPolicy, WideRule
-from life_model_gym.envs.spec_env import FEATURE_NAMES, slot_names
+from life_model_gym.envs.spec_env import FEATURE_NAMES, SPEND_LEVELS, slot_names
 from life_model_gym.eval.policy_eval import load_policy
 from life_model_gym.train.tune_rules import load_rule_policy, save_rule_policy
 from life_model_gym.train.wide_rule import (
@@ -50,7 +50,7 @@ def _info(rng, *, ages=(58.0, 61.0), legal=None):
     masks = []
     for name in SLOTS:
         lever = name.split(":")[0]
-        size = {"spend": 5, "alloc": 5}.get(lever, 2)
+        size = {"spend": len(SPEND_LEVELS), "alloc": 5}.get(lever, 2)
         mask = np.ones(size, dtype=bool)
         if legal is not None and lever in ("claim", "retire", "roth") and name not in legal:
             mask[1:] = False

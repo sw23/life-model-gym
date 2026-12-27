@@ -33,7 +33,7 @@ class Description(unittest.TestCase):
     def test_the_layout_is_the_environments(self):
         from life_model_gym.envs.sampled_env import SampledEnv
 
-        for catalogue, actions in (("none", 22), ("builtin", None), ("registry", 221)):
+        for catalogue, actions in (("none", 33), ("builtin", None), ("registry", 232)):
             config = policy_env_config(cadence="month", catalogue=catalogue)
             env, named = SampledEnv(config), layout(config)
             self.assertEqual(len(named["feature_names"]), env.observation_space.shape[0])
@@ -62,6 +62,16 @@ class Description(unittest.TestCase):
         with self.assertRaisesRegex(LayoutMismatch, "observation features.*entry 3 was something_else"):
             check_layout(saved, config, "x")
 
+    def test_a_yearly_policy_made_for_other_values_is_refused(self):
+        # The slots' names say nothing of how many spending levels there were.
+        config = policy_env_config()
+        saved = layout(config)
+        check_layout(saved, config, "x")
+        fewer = dict(saved, values=[v for v in saved["values"] if v != "spend=+100"])
+        for old in (fewer, {k: v for k, v in saved.items() if k != "values"}):
+            with self.assertRaisesRegex(LayoutMismatch, "action values"):
+                check_layout(old, config, "x")
+
 
 class TinyRun(unittest.TestCase):
     def test_a_catalogue_model_trains_validates_and_plays_on_the_same_environment(self):
@@ -69,7 +79,7 @@ class TinyRun(unittest.TestCase):
             config = TrainConfig(seed=5, cadence="month", catalogue="registry", **TINY)
             result = train(config, name="tiny", checkpoints=Path(tmp) / "ppo", reports=Path(tmp) / "reports")
             directory, manifest = result["directory"], result["manifest"]
-            self.assertEqual(len(manifest["edits"]), 220)
+            self.assertEqual(len(manifest["edits"]), 231)
             self.assertIn("refi:0_rate_gap", manifest["feature_names"])
             loaded = load_policy(str(directory), "month")
             self.assertEqual(loaded.catalogue, "registry")

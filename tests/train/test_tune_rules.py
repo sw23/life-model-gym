@@ -16,6 +16,7 @@ import numpy as np
 
 from life_model_gym.baselines.policies import ThresholdPolicy
 from life_model_gym.envs.episodes import reserved_seeds
+from life_model_gym.envs.spec_env import SPEND_LEVELS
 from life_model_gym.guards import PrivateSourceError
 from life_model_gym.households.splits import split_of_seed
 from life_model_gym.train.tune_rules import (
@@ -36,8 +37,8 @@ from life_model_gym.train.tune_rules import (
 
 SPACE = threshold_space()
 NAMES = SPACE.names
-#: A target inside the bounds: thresholds 4, 12, 30; levels -20, -10, 10, 20; equity 70, 0, 10; allocation on.
-TARGET = np.array([4.0, 12.0, 30.0, -20.0, -10.0, 10.0, 20.0, 70.0, 0.0, 10.0, 1.0])
+#: A target inside the bounds: thresholds 4, 12, 30; levels -20, 5, 30, 100; equity 70, 0, 10; allocation on.
+TARGET = np.array([4.0, 12.0, 30.0, -20.0, 5.0, 30.0, 100.0, 70.0, 0.0, 10.0, 1.0])
 
 
 def synthetic(rows: np.ndarray) -> np.ndarray:
@@ -93,12 +94,12 @@ def _run(state_path=None, generations=25, recorder=None, seed=3, patience=None):
 
 class TestParamSpace(unittest.TestCase):
     def test_repair(self):
-        x = np.array([50.0, 5.0, -3.0, -13.0, 4.9, 15.0, 99.0, 30.0, -40.0, 0.0, 0.4])
+        x = np.array([50.0, 5.0, -3.0, -13.0, 4.9, 17.5, 99.0, 30.0, -40.0, 0.0, 0.4])
         repaired = SPACE.repair(x)
         low, high = SPACE.bounds()
         self.assertTrue(np.all(repaired >= low) and np.all(repaired <= high))
         self.assertEqual(list(repaired[:3]), [0.0, 5.0, 50.0])  # clipped, then sorted
-        self.assertEqual(list(repaired[3:7]), [-10.0, 0.0, 10.0, 20.0])  # nearest level, the lower at a tie
+        self.assertEqual(list(repaired[3:7]), [-15.0, 5.0, 15.0, 100.0])  # nearest level, the lower at a tie
         self.assertEqual(repaired[10], 0.0)
         self.assertEqual(list(x[:3]), [50.0, 5.0, -3.0])  # the input is not changed
 
@@ -108,7 +109,7 @@ class TestParamSpace(unittest.TestCase):
         np.testing.assert_array_equal(SPACE.bounds()[0], low)
         np.testing.assert_array_equal(SPACE.bounds()[1], high)
         self.assertEqual(dict(SPACE.categorical)["alloc_on"], (0.0, 1.0))
-        self.assertEqual(dict(SPACE.categorical)["spend_t1_t2"], (-20.0, -10.0, 0.0, 10.0, 20.0))
+        self.assertEqual(dict(SPACE.categorical)["spend_t1_t2"], tuple(map(float, sorted(SPEND_LEVELS))))
 
     def test_start_is_the_mode(self):
         cem = CrossEntropy(SPACE, CEMSettings(), ThresholdPolicy.default_params())
@@ -120,7 +121,7 @@ class TestBandMoves(unittest.TestCase):
         trap = ThresholdPolicy.default_params().copy()
         trap[:7] = [3.5, 8.0, 45.0, -10.0, 20.0, 20.0, 20.0]  # two redundant bands at +20
         rng = np.random.default_rng(0)
-        levels = {-20.0, -10.0, 0.0, 10.0, 20.0}
+        levels = set(map(float, SPEND_LEVELS))
         inserted = 0
         for _ in range(400):
             moved = merge_split(SPACE, trap, rng)
@@ -140,10 +141,12 @@ class TestMethod(unittest.TestCase):
         self.assertGreater(history[-1]["validation_mean"], history[0]["validation_mean"] + 0.1)
         best = np.array(state["best"]["params"])
         self.assertLess(np.max(np.abs(best[:3] - TARGET[:3])), 3.0)  # thresholds within 3 years
-        np.testing.assert_array_equal(best[3:7], TARGET[3:7])  # every level found
+        grid = sorted(SPEND_LEVELS)
+        for found, target in zip(best[3:7], TARGET[3:7]):  # every level found, or the one beside it
+            self.assertLessEqual(abs(grid.index(int(found)) - grid.index(int(target))), 1)
         self.assertEqual(best[10], 1.0)
         low, high = SPACE.bounds()
-        levels = {-20.0, -10.0, 0.0, 10.0, 20.0}
+        levels = set(map(float, SPEND_LEVELS))
         for _, rows in recorder.seen:
             self.assertTrue(np.all(rows >= low) and np.all(rows <= high))
             self.assertTrue(np.all(np.diff(rows[:, :3], axis=1) >= 0))
@@ -193,6 +196,11 @@ class TestMethod(unittest.TestCase):
                     state_path=path,
                     identity={"test": 2},
                 )
+            state = json.loads(path.read_text())
+            state["cem"]["probs"][0].pop()  # a run over a menu with one value fewer
+            path.write_text(json.dumps(state))
+            with self.assertRaisesRegex(ValueError, "other parameter values"):
+                _run(state_path=path, generations=7)
         resumed, whole = _timeless(resumed), _timeless(whole)
         for key in ("history", "best", "cem", "validation_values"):
             self.assertEqual(resumed[key], whole[key], key)

@@ -27,7 +27,7 @@ the reference policy). Two adult slots are always laid out; a single household's
 =================  ======================================  ==========================================================
 Slot               Values (index order)                    Legal when
 =================  ======================================  ==========================================================
-``spend``          as written, -20, -10, +10, +20 %        always, when someone has living spending (else index 0)
+``spend``          :data:`SPEND_LEVELS`, -25 to +100 %     always, when someone has living spending (else index 0)
 ``alloc:<k>``      as written, 40, 60, 80, 100 % equity    adult ``k`` has an account that follows the economy
 ``claim:<k>``      no, yes                                 yes: adult ``k`` is alive, 62 to 70 (``year - birth
                                                            year``), has not started benefits, and claiming now is
@@ -92,7 +92,7 @@ Feature                            Value                                        
 ``years_elapsed``                  ``(year - start year) / 100``                                       0..1
 ``years_remaining``                ``(end year - year + 1) / 100``                                     0..1
 ``adults_alive``                   living adults / 2                                                   0..1
-``prev_spend``                     last year's spending change, percent / 20                           -1..1
+``prev_spend``                     last year's spending change, percent / 100                          -1..1
 ``a<k>_present``                   adult ``k`` exists in the household                                 0..1
 ``a<k>_alive``                     adult ``k`` is alive                                                0..1
 ``a<k>_age``                       exact age / 100 (0 when dead)                                       0..1.2
@@ -212,7 +212,7 @@ every ``(slot, value)`` but the "no" value of a one-way slot (:func:`edit_tokens
   ``first_year``                      1 in every month of the run's first calendar year                 0..1
   ``years_elapsed``                   ``(year - start year + (month - 1) / 12) / 100``                  0..1
   ``years_remaining``                 ``(end year - year + 1 - (month - 1) / 12) / 100``                0..1
-  ``prev_spend``                      the spending change in force, percent / 20                        -1..1
+  ``prev_spend``                      the spending change in force, percent / 100                       -1..1
   ``a<k>_prev_alloc``                 the equity setting in force / 100 (0: as written)                 0..1
   ``a<k>_prev_roth_skip``             this year's conversion was skipped                                0..1
   ``a<k>_roth_scheduled``             a conversion of this year has not run yet                         0..1
@@ -353,8 +353,9 @@ __all__ = [
 # The action layout
 # --------------------------------------------------------------------------------------------------
 
-#: The spending slot's values (percent change of the written base), as written first.
-SPEND_LEVELS: tuple[int, ...] = (0, -20, -10, 10, 20)
+#: The spending slot's values (percent change of the written base), as written first: every change a plan's ``spend``
+#: step can make, so a policy and a plan choose from one menu.
+SPEND_LEVELS: tuple[int, ...] = (0, -20, -10, 10, 20, -25, -15, -5, 5, 15, 25, 30, 40, 50, 75, 100)
 #: The allocation slots' values (equity percent), as written (None) first.
 ALLOC_LEVELS: tuple[int | None, ...] = (None, 40, 60, 80, 100)
 #: Adult slots laid out whatever the household.
@@ -2025,7 +2026,7 @@ class SpecEnv(gym.Env):
             years_elapsed,
             years_remaining,
             len(living) / MAX_ADULTS,
-            SPEND_LEVELS[prev["spend"]] / 20.0,
+            SPEND_LEVELS[prev["spend"]] / 100.0,
         ]
         household = self._household
         assert household is not None

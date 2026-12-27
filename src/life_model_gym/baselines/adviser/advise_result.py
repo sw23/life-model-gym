@@ -42,8 +42,9 @@ __all__ = [
     "StepAdvice",
 ]
 
-#: Version of the :meth:`Advice.to_dict` layout.
-ADVICE_VERSION = 5
+#: Version of the :meth:`Advice.to_dict` layout and of what the adviser finds. 6: the spending bands can be combined with
+#: every guardrail cut, since the environment has every level.
+ADVICE_VERSION = 6
 
 
 # --------------------------------------------------------------------------------------------------

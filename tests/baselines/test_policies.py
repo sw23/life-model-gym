@@ -35,7 +35,7 @@ FAST = {"reference_trials": 2}
 
 def _info(funding=12.0, ages=(60.0,), drawdown=0.0, masks=None):
     """A hand-made ``info`` with every value legal unless ``masks`` says otherwise."""
-    sizes = [5 if n.split(":")[0] in ("spend", "alloc") else 2 for n in SLOT_NAMES]
+    sizes = [{"spend": len(SPEND_LEVELS), "alloc": len(ALLOC_LEVELS)}.get(n.split(":")[0], 2) for n in SLOT_NAMES]
     flat = np.ones(sum(sizes), dtype=bool)
     if masks:
         start = 0
@@ -76,11 +76,11 @@ class TestThresholdPolicy(unittest.TestCase):
         policy = ThresholdPolicy(
             t1=25, t2=10, t3=15, spend_below_t1=-20, spend_t1_t2=-6, spend_t2_t3=4, spend_above_t3=17
         )
-        # Thresholds are sorted: 10, 15, 25. Levels round to the grid (-6 to -10, 4 to 0, 17 to 20).
+        # Thresholds are sorted: 10, 15, 25. Levels round to the grid (-6 to -5, 4 to 5, 17 to 15).
         self.assertEqual(
-            [policy.spend_pct(f) for f in (0, 9.99, 10, 14.9, 15, 24.9, 25, 1e9)], [-20, -20, -10, -10, 0, 0, 20, 20]
+            [policy.spend_pct(f) for f in (0, 9.99, 10, 14.9, 15, 24.9, 25, 1e9)], [-20, -20, -5, -5, 5, 5, 15, 15]
         )
-        self.assertEqual(policy.spend_pct(math.inf), 20)
+        self.assertEqual(policy.spend_pct(math.inf), 15)
 
     def test_equity_by_age_and_funding(self):
         policy = ThresholdPolicy(equity_base=80, equity_age_slope=-10, equity_funding_slope=10)
@@ -99,7 +99,7 @@ class TestThresholdPolicy(unittest.TestCase):
         off = ThresholdPolicy(alloc_on=0.0).act(None, _info(funding=30.0))
         self.assertEqual(SPEND_LEVELS[_slot(off, "spend")], 10)
         self.assertEqual(_slot(off, "alloc:0"), 0)
-        masked = policy.act(None, _info(funding=5.0, masks={"spend": [True, False, False, False, False]}))
+        masked = policy.act(None, _info(funding=5.0, masks={"spend": [True] + [False] * (len(SPEND_LEVELS) - 1)}))
         self.assertEqual(_slot(masked, "spend"), 0)
         dead = policy.act(None, _info(ages=(None, 50.0)))
         self.assertEqual(_slot(dead, "alloc:0"), 0)
@@ -128,13 +128,11 @@ class TestFixedRule(unittest.TestCase):
             FixedRule("spend:hh:-10@now")
         with self.assertRaises(ConditionalStepUnsupported):
             FixedRule("k401:alex_401k:6,pre@if-ddge15")
-        with self.assertRaises(ValueError):
-            FixedRule("spend:hh:-5@if-fundlt15")  # not on the environment's grid
         with self.assertRaises(ConflictingSteps):
             FixedRule(["spend:hh:-10@if-fundlt15", "spend:hh:10@if-fundge10"])
         with self.assertRaises(ValueError):
             FixedRule("claim:nobody@if-ddge15").act(None, _info())
-        spend_only = dict(_info(), slots=("spend",), action_mask=np.ones(5, dtype=bool))
+        spend_only = dict(_info(), slots=("spend",), action_mask=np.ones(len(SPEND_LEVELS), dtype=bool))
         with self.assertRaises(ValueError):
             FixedRule("alloc:p0:40@if-ddge15").act(None, spend_only)
 
@@ -152,10 +150,10 @@ class TestOtherPolicies(unittest.TestCase):
     def test_random_policy_is_legal_and_reproducible(self):
         masks = {"claim:0": [True, False], "alloc:1": [True, False, False, False, False]}
         policy, again = RandomPolicy(seed=3), RandomPolicy(seed=3)
-        draws = [policy.act(None, _info(masks=masks)) for _ in range(50)]
+        draws = [policy.act(None, _info(masks=masks)) for _ in range(200)]
         self.assertTrue(all(np.array_equal(x, again.act(None, _info(masks=masks))) for x in draws))
         self.assertTrue(all(_slot(x, "claim:0") == 0 and _slot(x, "alloc:1") == 0 for x in draws))
-        self.assertEqual({_slot(x, "spend") for x in draws}, set(range(5)))
+        self.assertEqual({_slot(x, "spend") for x in draws}, set(range(len(SPEND_LEVELS))))
 
     def test_policies_play_legally_in_the_environment(self):
         env = SampledEnv(SampledConfig(**FAST))

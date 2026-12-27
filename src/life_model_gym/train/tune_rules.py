@@ -16,7 +16,7 @@ another.
 
 **The method** (:class:`CrossEntropy`, :func:`run_cem`, numpy only). The search distribution is an independent
 normal per continuous parameter, clipped to the parameter's bounds, and a probability vector over the values of each
-categorical one. The four spending levels are categorical over the environment's grid (-20, -10, 0, +10, +20): the
+categorical one. The four spending levels are categorical over the environment's grid (-25 to +100%): the
 policy rounds them to it anyway, and a normal whose spread has shrunk inside one rounding cell would give every
 candidate the same level and could never move to the next one. ``alloc_on`` is categorical over off and on. The
 three funding thresholds are sorted after sampling, so every candidate and every mean has ``t1 <= t2 <= t3`` (a mean
@@ -441,6 +441,8 @@ def run_cem(
         state = json.loads(path.read_text(encoding="utf-8"))
         if state.get("format") != STATE_FORMAT or state.get("identity") != identity:
             raise ValueError(f"{path} holds another run (different settings or seeds); use another --name")
+        if [len(p) for p in state["cem"]["probs"]] != [len(values) for _, values in space.categories]:
+            raise ValueError(f"{path} holds a run over other parameter values; use another --name")
         cem = CrossEntropy.from_state(space, settings, state["cem"])
         say(f"resuming {path} after generation {state['generation']}")
     else:

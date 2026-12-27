@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 
 from life_model_gym.baselines.policies import Policy
-from life_model_gym.envs.spec_env import slot_names
+from life_model_gym.envs.spec_env import SPEND_LEVELS, slot_names
 from life_model_gym.eval.compare import Recording, paired, summarize, use_shares
 
 SLOTS = slot_names("all")
@@ -29,7 +29,7 @@ def _info(legal_one_way):
     masks = []
     for name in SLOTS:
         lever = name.split(":")[0]
-        mask = np.ones({"spend": 5, "alloc": 5}.get(lever, 2), dtype=bool)
+        mask = np.ones({"spend": len(SPEND_LEVELS), "alloc": 5}.get(lever, 2), dtype=bool)
         if lever in ("claim", "retire", "roth") and name not in legal_one_way:
             mask[1:] = False
         masks.append(mask)
