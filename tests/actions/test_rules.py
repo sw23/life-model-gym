@@ -143,7 +143,7 @@ def _yearly_outflows(model, kind):
 
 class TestTokens(unittest.TestCase):
     def test_every_condition_round_trips(self):
-        self.assertEqual(len(CONDITIONS), 15)
+        self.assertEqual(len(CONDITIONS), 35)
         self.assertEqual(CONDITIONS[-3:], ("bearge20", "bearge30", "bearge40"))
         for name in CONDITIONS:
             condition = parse_condition(name)
@@ -181,9 +181,38 @@ class TestTokens(unittest.TestCase):
         self.assertTrue(parse_condition("bearge30").holds(30.0))
         self.assertFalse(parse_condition("bearge30").holds(29.99))
 
+    def test_funding_bands(self):
+        band = parse_condition("fund8to15")
+        self.assertEqual(band, Condition("funding", "in", 8, 15))
+        self.assertEqual(band.token(), "fund8to15")
+        self.assertEqual(Step.parse("spend:hh:20@if-fund8to15").token(), "spend:hh:20@if-fund8to15")
+        self.assertEqual(
+            [band.holds(v) for v in (7.99, 8.0, 14.99, 15.0, float("inf"))], [False, True, True] + [False] * 2
+        )
+        for name in ("fund15to8", "fund8to8", "fund8to13", "fund08to15", "fund8to", "dd15to25"):
+            with self.assertRaises(ConditionalStepUnsupported, msg=name):
+                parse_condition(name)
+        for bad in (("funding", "in", 8), ("drawdown", "in", 15, 25), ("funding", "lt", 8, 15)):
+            with self.assertRaises(TokenError, msg=bad):
+                Condition(*bad)
+
+    def test_conditions_that_exclude_each_other(self):
+        def excludes(a, b):
+            a, b = parse_condition(a), parse_condition(b)
+            self.assertEqual(a.excludes(b), b.excludes(a))
+            return a.excludes(b)
+
+        self.assertTrue(excludes("fundlt8", "fundge8"))
+        self.assertTrue(excludes("fundlt8", "fund8to15"))
+        self.assertTrue(excludes("fund8to15", "fundge15"))
+        self.assertTrue(excludes("ddlt15", "ddge25"))
+        self.assertFalse(excludes("fundlt10", "fund8to15"))
+        self.assertFalse(excludes("fundge15", "fundge20"))
+        self.assertFalse(excludes("fundlt10", "ddge25"))  # another measure: both can hold
+
     def test_unknown_conditions_are_well_formed_but_not_executable(self):
         Timing.parse("if-market_down")  # any lower-case name stays a token
-        for name in ("market_down", "dd25", "ddge20", "fundlt12", "ddge", "bearge25", "bearlt20"):
+        for name in ("market_down", "dd25", "ddge20", "fundlt13", "ddge", "bearge25", "bearlt20"):
             with self.assertRaises(ConditionalStepUnsupported):
                 parse_condition(name)
         with self.assertRaises(TokenError):
@@ -239,6 +268,10 @@ class TestSplit(unittest.TestCase):
     def test_one_rule_per_lever(self):
         conflicts = (
             "spend:hh:-10@if-ddge25+spend:hh:-5@if-fundlt10",  # two rules on one lever
+            "spend:hh:-10@if-fundlt10+spend:hh:10@if-fundge8",  # bands that overlap
+            "spend:hh:-10@if-fundlt10+spend:hh:-10@if-fundlt10",
+            "claim:alex@if-fundlt10+claim:alex@if-fundge10",  # a lever that acts once has no bands
+            "roth:alex:22,5@if-fundlt10+roth:alex:12,5@if-fundge10",
             "spend:hh:-5@now+spend:hh:-10@if-ddge25",  # a step and a rule on one lever
             "alloc:alex:60@if-ddge25+alloc:alex:80@now",
             "claim:alex@age70+claim:alex@if-ddge25",
@@ -251,6 +284,12 @@ class TestSplit(unittest.TestCase):
         # Different levers combine.
         split = compile_with_rules(WORKER, "spend:hh:-10@if-ddge25+alloc:alex:40@if-ddge25+claim:alex@age70")
         self.assertEqual(len(split.rules), 2)
+
+    def test_bands_share_a_lever(self):
+        plan = "spend:hh:-20@if-fundlt8+spend:hh:20@if-fund8to15+spend:hh:50@if-fundge15+alloc:alex:60@if-fundlt8"
+        self.assertEqual([r.token for r in compile_with_rules(WORKER, plan).rules], plan.split("+"))
+        two = compile_with_rules(WORKER, "alloc:alex:60@if-ddge25+alloc:alex:100@if-ddlt15")
+        self.assertEqual(len(two.rules), 2)
 
     def test_steps_that_cannot_apply(self):
         for token in ("claim:alex@if-ddge25", "retire:alex@if-ddge25", "roth:alex:22,5@if-ddge25"):
@@ -295,7 +334,7 @@ class TestGuardrailByHand(unittest.TestCase):
     over 40,000 (the written spending, whatever the guardrail cut)."""
 
     def test_a_cut_in_the_years_the_condition_holds(self):
-        # Januaries: 500k (12.5 years), 460k (11.5), 420k (10.5), 380k (9.5: below 10, the cut starts), ...
+        # Januaries: 500,000 (12.5 years), 460k (11.5), 420k (10.5), 380k (9.5: below 10, the cut starts), ...
         record, model = _run(RETIREE, "spend:hh:-10@if-fundlt10", 1, collect_data=True)
         spending = _yearly_outflows(model, "spending")
         for year in (2026, 2027, 2028):
@@ -305,7 +344,7 @@ class TestGuardrailByHand(unittest.TestCase):
         self.assertEqual(record.rule_years("spend:hh:-10@if-fundlt10"), tuple(range(2029, 2041)))
 
     def test_written_spending_comes_back_when_the_condition_stops(self):
-        # Januaries: 500k (12.5 years: cut to 36k), 464k (11.6), 428k (10.7), 392k (9.8: restored to 40k), ...
+        # Januaries: 500,000 (12.5 years: cut to 36k), 464k (11.6), 428k (10.7), 392k (9.8: restored to 40k), ...
         record, model = _run(RETIREE, "spend:hh:-10@if-fundge10", 1, collect_data=True)
         spending = _yearly_outflows(model, "spending")
         for year in (2026, 2027, 2028):
@@ -316,7 +355,7 @@ class TestGuardrailByHand(unittest.TestCase):
         self.assertEqual(model.household.people["alex"].spending.base, 40000.0)
 
     def test_a_raise_in_the_years_the_condition_holds(self):
-        # Januaries: 500k (12.5 years: raised to 48k), 452k (11.3), 404k (10.1), 356k (8.9: back to 40k), ...
+        # Januaries: 500,000 (12.5 years: raised to 48k), 452k (11.3), 404k (10.1), 356k (8.9: back to 40k), ...
         record, model = _run(RETIREE, "spend:hh:20@if-fundge10", 1, collect_data=True)
         spending = _yearly_outflows(model, "spending")
         for year in (2026, 2027, 2028):
@@ -351,6 +390,29 @@ class TestGuardrailByHand(unittest.TestCase):
         # The funding condition reads the written spending, not the cut one.
         again = executor.observe(model)
         self.assertEqual(again.spending, 40000.0)
+
+
+class TestBandsByHand(unittest.TestCase):
+    """The same retiree with three spending levels."""
+
+    def test_each_band_in_turn_whatever_the_order(self):
+        # Januaries: 500,000 (12.5 years: raised to 60k), 440k (11), 380k (9.5: 44k), 336k, 292k, 248k, 204k, 160k (4.0),
+        # 116k (2.9: cut to 32k), ...
+        bands = {
+            "spend:hh:50@if-fundge10": (60000.0, tuple(range(2026, 2028))),
+            "spend:hh:10@if-fund4to10": (44000.0, tuple(range(2028, 2034))),
+            "spend:hh:-20@if-fundlt4": (32000.0, tuple(range(2034, 2041))),
+        }
+        records = []
+        for order in (list(bands), list(bands)[::-1]):
+            record, model = _run(RETIREE, "+".join(order), 1, collect_data=True)
+            spending = _yearly_outflows(model, "spending")
+            for step, (amount, years) in bands.items():
+                self.assertEqual(record.rule_years(step), years)
+                for year in years:
+                    self.assertAlmostEqual(spending[year], amount, places=6)
+            records.append(_bare(record))
+        self.assertEqual(*records)
 
 
 # --------------------------------------------------------------------------------------------------

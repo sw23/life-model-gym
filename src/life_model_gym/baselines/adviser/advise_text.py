@@ -14,6 +14,7 @@ simulates anything or reads a file.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -148,6 +149,9 @@ def _when(step: Step, data: Mapping[str, Any] | None, *, ongoing: bool = True) -
 def condition_words(condition: str) -> str:
     """A condition token in words, as the state a January finds (``fundlt15``: "savings covering fewer than 15
     years of living spending")."""
+    band = re.fullmatch(r"fund(\d+)to(\d+)", condition)
+    if band is not None:
+        return f"savings covering at least {band[1]} and fewer than {band[2]} years of living spending"
     for prefix, words in (
         ("fundlt", "savings covering fewer than {} years of living spending"),
         ("fundge", "savings covering at least {} years of living spending"),

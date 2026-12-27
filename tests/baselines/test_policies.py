@@ -118,6 +118,11 @@ class TestFixedRule(unittest.TestCase):
         self.assertEqual(_slot(masked, "claim:0"), 0)
         self.assertEqual(both.name, "alloc:p1:60@if-ddge15+claim:p0@if-ddge15")
 
+    def test_bands(self):
+        rule = FixedRule("spend:hh:-20@if-fundlt8+spend:hh:10@if-fund8to15+spend:hh:20@if-fundge15")
+        levels = [SPEND_LEVELS[_slot(rule.act(None, _info(funding=f)), "spend")] for f in (5, 8, 14.9, 15)]
+        self.assertEqual(levels, [-20, 10, 10, 20])
+
     def test_refusals(self):
         with self.assertRaises(ConditionalStepUnsupported):
             FixedRule("spend:hh:-10@now")
@@ -126,7 +131,7 @@ class TestFixedRule(unittest.TestCase):
         with self.assertRaises(ValueError):
             FixedRule("spend:hh:-5@if-fundlt15")  # not on the environment's grid
         with self.assertRaises(ConflictingSteps):
-            FixedRule(["spend:hh:-10@if-fundlt15", "spend:hh:10@if-fundge20"])
+            FixedRule(["spend:hh:-10@if-fundlt15", "spend:hh:10@if-fundge10"])
         with self.assertRaises(ValueError):
             FixedRule("claim:nobody@if-ddge15").act(None, _info())
         spend_only = dict(_info(), slots=("spend",), action_mask=np.ones(5, dtype=bool))

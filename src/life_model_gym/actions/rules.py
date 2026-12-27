@@ -80,7 +80,12 @@ roth      The step's conversion window and bracket compile into the spec as for 
           December) is skipped.
 ========  ==========================================================================================
 
-**Conflicts.** One rule per family and target: two conditional steps of the same family and target, or a
+**Bands.** Several ``spend`` steps, or several ``alloc`` steps of one person, can share the lever when no two of their
+conditions can hold together (:meth:`Condition.excludes <life_model_gym.actions.steps.Condition.excludes>`), as in
+``spend:hh:-20@if-fundlt8+spend:hh:20@if-fund8to15+spend:hh:50@if-fundge15``. When a year moves the household to another
+band, the written state comes back before the new band's change applies, so the steps' order does not matter.
+
+**Conflicts.** Otherwise one rule per family and target: two conditional steps of the same family and target, or a
 conditional and an unconditional one, raise :class:`~life_model_gym.actions.steps.ConflictingSteps`. Rules of different
 families apply in plan order, each to the same evaluation.
 
@@ -96,6 +101,7 @@ from typing import Any
 
 from .compile import RETIREMENT_SPENDING_ID, compile_plan
 from .steps import (
+    BANDED_FAMILIES,
     CLAIM_MAX_AGE,
     CLAIM_MIN_AGE,
     CONDITIONAL_FAMILIES,
@@ -128,6 +134,7 @@ __all__ = [
     "Observation",
     "Rule",
     "RuleExecutor",
+    "check_shared_levers",
     "compile_with_rules",
     "has_conditional_steps",
 ]
@@ -186,8 +193,9 @@ def compile_with_rules(spec: Any, plan: "Plan | str") -> CompiledPlan:
 
     Raises:
         ConditionalStepUnsupported: A conditional step of a family or condition the executor does not run.
-        ConflictingSteps: Two conditional steps of one family and target, a conditional and an unconditional one,
-            or any conflict :func:`~life_model_gym.actions.compile.compile_plan` finds.
+        ConflictingSteps: Two conditional steps of one family and target (but bands, see the module docstring), a
+            conditional and an unconditional one, or any conflict
+            :func:`~life_model_gym.actions.compile.compile_plan` finds.
         StepNotApplicable: A step's target is not in the household or the step cannot apply to it.
     """
     plan = Plan.parse(plan) if isinstance(plan, str) else plan
@@ -202,12 +210,8 @@ def compile_with_rules(spec: Any, plan: "Plan | str") -> CompiledPlan:
                 f"(conditional families: {', '.join(CONDITIONAL_FAMILIES)})"
             )
         conditions[step] = parse_condition(str(step.timing.value))
-    seen: dict[tuple[str, str], Step] = {}
-    for step in conditional:
-        key = (step.family, step.target)
-        if key in seen:
-            raise ConflictingSteps(f"{seen[key].token()} and {step.token()} both set {step.family} for {step.target}")
-        seen[key] = step
+    check_shared_levers([(step, conditions[step]) for step in conditional])
+    seen = {(step.family, step.target): step for step in conditional}
     for step in plan.steps:
         other = seen.get((step.family, step.target))
         if other is not None and step.timing.kind != "condition":
@@ -223,6 +227,20 @@ def compile_with_rules(spec: Any, plan: "Plan | str") -> CompiledPlan:
     data = compile_plan(spec, Plan(tuple(compiled)))
     rules = tuple(_RESOLVERS[step.family](data, step, conditions[step]) for step in conditional)
     return CompiledPlan(data, rules)
+
+
+def check_shared_levers(rules: Sequence[tuple[Step, Condition]]) -> None:
+    """Raise :class:`~life_model_gym.actions.steps.ConflictingSteps` when two conditional steps set one lever and are not
+    bands of it (see the module docstring)."""
+    for i, (step, condition) in enumerate(rules):
+        for earlier, other in rules[:i]:
+            if (earlier.family, earlier.target) != (step.family, step.target):
+                continue
+            both = f"{earlier.token()} and {step.token()} both set {step.family} for {step.target}"
+            if step.family not in BANDED_FAMILIES:
+                raise ConflictingSteps(both)
+            if not other.excludes(condition):
+                raise ConflictingSteps(f"{both} in a year both conditions hold")
 
 
 def _person(data: dict, person_id: str) -> dict:
@@ -469,6 +487,10 @@ class RuleExecutor:
             self._bind(model)
         observation = self.observe(model)
         self.observations.append(observation)
+        # A band left this year gives the lever back before the band entered takes it.
+        for rule, state in zip(self.rules, self._states):
+            if state.on and not rule.condition.holds(observation.measure(rule.condition)):
+                _ACTIONS[rule.step.family](self, model, rule, state, False, observation.year)
         for rule, state in zip(self.rules, self._states):
             if state.done:
                 continue

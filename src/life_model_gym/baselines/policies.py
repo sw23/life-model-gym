@@ -43,10 +43,10 @@ from typing import Any
 
 import numpy as np
 
+from life_model_gym.actions.rules import check_shared_levers
 from life_model_gym.actions.steps import (
     CONDITIONAL_FAMILIES,
     ConditionalStepUnsupported,
-    ConflictingSteps,
     Plan,
     Step,
     parse_condition,
@@ -167,7 +167,7 @@ class FixedRule(Policy):
     """Conditional steps (``family:target[:params]@if-<cond>``, families ``spend``, ``alloc``, ``claim``,
     ``retire`` and ``roth``) played through the environment: in a year a step's condition holds on
     ``info["observation"]``, its slot takes the step's level (``spend`` and ``alloc``) or ``yes`` (the others), where
-    legal; otherwise as written. One step per slot."""
+    legal; otherwise as written. Steps share a slot only as bands (:mod:`life_model_gym.actions.rules`)."""
 
     def __init__(self, steps: "str | Step | Plan | Iterable[str | Step]"):
         if isinstance(steps, Plan):
@@ -179,17 +179,12 @@ class FixedRule(Policy):
         if not parsed:
             raise ValueError("a FixedRule needs at least one conditional step")
         self.steps = tuple(parsed)
-        seen = set()
         self._rules = []
         for step in self.steps:
             if step.timing.kind != "condition":
                 raise ConditionalStepUnsupported(f"{step.token()}: a FixedRule plays conditional steps only")
             if step.family not in CONDITIONAL_FAMILIES:
                 raise ConditionalStepUnsupported(f"{step.token()}: no environment slot plays {step.family}")
-            key = (step.family, step.target)
-            if key in seen:
-                raise ConflictingSteps(f"two steps set {step.family} for {step.target}")
-            seen.add(key)
             condition = parse_condition(str(step.timing.value))
             if step.family == "spend":
                 level = _spend_index(int(step.params[0]))
@@ -198,6 +193,7 @@ class FixedRule(Policy):
             else:
                 level = 1
             self._rules.append((step, condition, level))
+        check_shared_levers([(step, condition) for step, condition, _ in self._rules])
         self.name = "+".join(step.token() for step in self.steps)
 
     def act(self, observation: np.ndarray, info: Mapping[str, Any]) -> np.ndarray:

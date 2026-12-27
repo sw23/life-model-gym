@@ -47,14 +47,15 @@ year by year (:mod:`life_model_gym.actions.rules`).
 **Conditions.** Any ``[a-z][a-z0-9_]*`` name is a well-formed condition token; the ones the rule executor
 evaluates (:data:`CONDITIONS`, :func:`parse_condition`) are a metric, a comparison and a value from a small grid::
 
-    cond    := "ddge" X | "ddlt" X | "fundlt" N | "fundge" N | "bearge" M
-               X in {15,25,35}, N in {10,15,20}, M in {20,30,40}
+    cond    := "ddge" X | "ddlt" X | "fundlt" N | "fundge" N | "fund" N "to" N | "bearge" M
+               X in {15,25,35}, N in {2,4,6,8,10,12,15,18,20,25,30,40,50}, M in {20,30,40}
 
 ``ddgeX``: the household's real investable balances are at least X% below their high-water mark (``ddltX`` is
 its negation). ``fundltN``: investable balances cover fewer than N years of the household's written living
-spending (``fundgeN``: N years or more). ``beargeM``: the stock market's real total-return level, from the
-economy's past years only, is at least M% below its high-water mark. :mod:`life_model_gym.actions.rules` defines the three
-measures exactly. The conditional
+spending (``fundgeN``: N years or more; ``fundAtoB``: at least A and fewer than B). ``beargeM``: the stock market's
+real total-return level, from the economy's past years only, is at least M% below its high-water mark.
+:mod:`life_model_gym.actions.rules` defines the three measures exactly. Steps of one lever whose conditions can never hold together (:meth:`Condition.excludes`) make a
+rule with bands: ``spend:hh:-20@if-fundlt8+spend:hh:20@if-fund8to15+spend:hh:50@if-fundge15``. The conditional
 families (:data:`CONDITIONAL_FAMILIES`) are ``spend``, ``alloc``, ``claim``, ``retire`` and ``roth``.
 
 Families
@@ -142,6 +143,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any, ClassVar
 
 __all__ = [
+    "BANDED_FAMILIES",
     "BASE_TOKEN",
     "BASE_VOCABULARY",
     "CONDITIONAL_FAMILIES",
@@ -313,44 +315,82 @@ CONDITION_METRICS: dict[str, tuple[str, str]] = {
     "bearge": ("market", "ge"),
 }
 #: Each metric's grid of thresholds.
-CONDITION_GRID: dict[str, tuple[int, ...]] = {"drawdown": (15, 25, 35), "funding": (10, 15, 20), "market": (20, 30, 40)}
+CONDITION_GRID: dict[str, tuple[int, ...]] = {
+    "drawdown": (15, 25, 35),
+    "funding": (2, 4, 6, 8, 10, 12, 15, 18, 20, 25, 30, 40, 50),
+    "market": (20, 30, 40),
+}
 _CONDITION_RE = re.compile(r"^(?P<prefix>ddge|ddlt|fundlt|fundge|bearge)(?P<value>[0-9]+)$")
+_FUNDING_BAND_RE = re.compile(r"^fund(?P<low>[0-9]+)to(?P<high>[0-9]+)$")
 
 
 @dataclass(frozen=True)
 class Condition:
     """A state test the rule executor evaluates each simulated January (:mod:`life_model_gym.actions.rules`): ``metric``
     (``drawdown``, ``funding`` or ``market``), ``op`` (``ge`` or ``lt``; ``market`` has ``ge`` only) and ``value``
-    from :data:`CONDITION_GRID`."""
+    from :data:`CONDITION_GRID`. A funding band has the ``op`` ``in`` and a second grid value, ``below``: it holds from
+    ``value`` up to, and not at, ``below``."""
 
     metric: str
     op: str
     value: int
+    below: int | None = None
 
     def __post_init__(self):
+        if (self.metric, self.op) == ("funding", "in"):
+            grid = CONDITION_GRID["funding"]
+            if self.value not in grid or self.below not in grid or self.value >= self.below:
+                raise TokenError(f"a funding band needs two ascending values of {grid}, got {self.value}, {self.below}")
+            return
+        if self.below is not None:
+            raise TokenError(f"{self.metric} {self.op} takes one threshold")
         if (self.metric, self.op) not in CONDITION_METRICS.values():
             raise TokenError(f"no condition {self.metric!r} {self.op!r}")
         if self.value not in CONDITION_GRID[self.metric]:
             raise TokenError(f"{self.metric} threshold {self.value!r} is not on its grid {CONDITION_GRID[self.metric]}")
 
     def token(self) -> str:
+        if self.op == "in":
+            return f"fund{self.value}to{self.below}"
         prefix = next(p for p, mo in CONDITION_METRICS.items() if mo == (self.metric, self.op))
         return f"{prefix}{self.value}"
 
     @classmethod
     def parse(cls, text: str) -> "Condition":
+        band = _FUNDING_BAND_RE.match(text)
+        if band is not None:
+            condition = cls("funding", "in", int(band["low"]), int(band["high"]))
+            if condition.token() != text:
+                raise TokenError(f"not a known condition: {text!r} (it is written {condition.token()!r})")
+            return condition
         match = _CONDITION_RE.match(text)
         if match is None:
-            raise TokenError(f"not a known condition: {text!r} (known: {', '.join(CONDITIONS)})")
+            raise TokenError(f"not a known condition: {text!r} (known: {', '.join(CONDITIONS)}, fund<N>to<N>)")
         metric, op = CONDITION_METRICS[match["prefix"]]
         return cls(metric, op, int(match["value"]))
 
     def holds(self, measured: float) -> bool:
         """Whether the condition holds for a measured value of its metric."""
-        return measured >= self.value if self.op == "ge" else measured < self.value
+        low, high = self._range()
+        return low <= measured < high or (measured == high == math.inf)
+
+    def _range(self) -> tuple[float, float]:
+        """The values of the metric the condition holds for: from the first up to, and not at, the second."""
+        if self.op == "in":
+            assert self.below is not None
+            return self.value, self.below
+        return (self.value, math.inf) if self.op == "ge" else (-math.inf, self.value)
+
+    def excludes(self, other: "Condition") -> bool:
+        """Whether the two can never hold together: the same metric, in ranges that do not overlap."""
+        if self.metric != other.metric:
+            return False
+        (low, high), (other_low, other_high) = self._range(), other._range()
+        return high <= other_low or other_high <= low
 
 
-#: Every condition token the rule executor evaluates, in grid order.
+#: Every one-threshold condition token the rule executor evaluates, in grid order (a funding band is any two of the
+#: funding grid's values, ``fund8to15``).
 CONDITIONS: tuple[str, ...] = tuple(
     f"{prefix}{value}" for prefix, (metric, _) in CONDITION_METRICS.items() for value in CONDITION_GRID[metric]
 )
@@ -367,6 +407,9 @@ def parse_condition(name: str) -> Condition:
 
 #: Families whose conditional (``if-<cond>``) steps run in the trials (:mod:`life_model_gym.actions.rules`).
 CONDITIONAL_FAMILIES: tuple[str, ...] = ("spend", "alloc", "claim", "retire", "roth")
+#: Those whose lever follows its condition year by year, so steps with conditions that exclude each other
+#: (:meth:`Condition.excludes`) can share it; the others take one rule per target.
+BANDED_FAMILIES: tuple[str, ...] = ("spend", "alloc")
 #: Most years a conditional ``retire`` step delays a retirement (one year at a time).
 RETIRE_DELAY_CAP_YEARS = 3
 
