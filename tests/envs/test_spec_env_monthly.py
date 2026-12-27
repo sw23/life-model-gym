@@ -14,6 +14,7 @@ import warnings
 import numpy as np
 
 from life_model_gym.actions.rules import compile_with_rules
+from life_model_gym.actions.steps import FAMILIES
 from life_model_gym.baselines.policies import (
     AsWritten,
     FixedRule,
@@ -29,6 +30,7 @@ from life_model_gym.envs.spec_env import (
     ADVANCE,
     FEATURE_NAMES,
     MONTH_FEATURE_NAMES,
+    SPEND_LEVELS,
     BoundLevers,
     EditSlot,
     LeverProvider,
@@ -97,7 +99,7 @@ class _At:
 class TestLayout(unittest.TestCase):
     def test_spaces_and_names(self):
         env = SampledEnv(SampledConfig(**MONTH))
-        self.assertEqual(env.action_space.n, 22)
+        self.assertEqual(env.action_space.n, 33)
         self.assertEqual(env.edits[0], "spend=written")
         self.assertIn("alloc:1=100", env.edits)
         self.assertEqual(
@@ -105,7 +107,10 @@ class TestLayout(unittest.TestCase):
             ("claim:0=yes", "claim:1=yes", "retire:0=delay", "retire:1=delay", "roth:0=skip", "roth:1=skip"),
         )
         self.assertEqual(edit_tokens(), env.edits)
-        self.assertEqual(edit_tokens("spend"), ("spend=written", "spend=-20", "spend=-10", "spend=+10", "spend=+20"))
+        self.assertEqual(
+            edit_tokens("spend")[:5], ("spend=written", "spend=-20", "spend=-10", "spend=+10", "spend=+20")
+        )
+        self.assertEqual({f"spend={int(p):+d}" for (p,) in FAMILIES["spend"].grid()}, set(edit_tokens("spend")[1:]))
         self.assertEqual(feature_names("month"), MONTH_FEATURE_NAMES)
         self.assertEqual(MONTH_FEATURE_NAMES[: len(FEATURE_NAMES)], FEATURE_NAMES)
         self.assertEqual(env.observation_space.shape, (len(MONTH_FEATURE_NAMES),))
@@ -666,7 +671,7 @@ class TestProviders(unittest.TestCase):
     def test_a_provider_adds_edits_masks_features_and_persistence(self):
         provider = _ToyProvider()
         env = SampledEnv(SampledConfig(levers="spend", lever_providers=(provider,), **MONTH))
-        self.assertEqual(env.edits[5:], ("toy:0=written", "toy:0=low", "toy:0=high", "toy:1=go"))
+        self.assertEqual(env.edits[len(SPEND_LEVELS) :], ("toy:0=written", "toy:0=low", "toy:0=high", "toy:1=go"))
         self.assertEqual(env.observation_space.shape, (len(MONTH_FEATURE_NAMES) + 1,))
         observation, info = env.reset(options={"spec": WORKER, "trial_seed": 5})
         mask = info["action_mask"]

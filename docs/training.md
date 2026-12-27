@@ -1,5 +1,9 @@
 # Training and scoring policies
 
+> **The spending menu.** Since the environment's spending levels were widened to those of a plan (-25 to +100%), a policy can
+> do more than when the numbers on this page were measured: they are for as written, -20, -10, +10 and +20%. A network trained
+> on that menu is refused; a rule tuned on it still loads and plays the same.
+
 ## Tuning and scoring a rule
 
 No rule's file is loaded at advice time (the adviser holds the parameters it uses in `tradeoffs.py`), and every output stays

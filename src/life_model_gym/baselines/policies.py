@@ -21,7 +21,7 @@ respects the masks: a value it would choose but may not is left as written.
 
   - *spending*: three funding thresholds ``t1 <= t2 <= t3`` (years of written spending; sorted when used) split
     funding into four bands, and each band has a spending change in percent, rounded to the nearest level of the
-    environment's grid (-20, -10, 0, +10, +20);
+    environment's grid (-25 to +100);
   - *equity share*, per adult with economy accounts: ``e = base + age_slope * (age - 60) / 10 + funding_slope *
     ln(funding / 20)`` percent (funding at least 0.5 years in the log), rounded to the nearest of 40, 60, 80 and
     100, when ``alloc_on >= 0.5``; otherwise as written.
@@ -263,15 +263,16 @@ class RandomPolicy(Policy):
         )
 
 
+_SPEND_RANGE = (float(min(SPEND_LEVELS)), float(max(SPEND_LEVELS)))
 #: ThresholdPolicy parameters: (name, default, low, high).
 _THRESHOLD_PARAMS: tuple[tuple[str, float, float, float], ...] = (
     ("t1", 10.0, 0.0, 60.0),
     ("t2", 15.0, 0.0, 60.0),
     ("t3", 25.0, 0.0, 60.0),
-    ("spend_below_t1", -10.0, -20.0, 20.0),
-    ("spend_t1_t2", 0.0, -20.0, 20.0),
-    ("spend_t2_t3", 0.0, -20.0, 20.0),
-    ("spend_above_t3", 10.0, -20.0, 20.0),
+    ("spend_below_t1", -10.0, *_SPEND_RANGE),
+    ("spend_t1_t2", 0.0, *_SPEND_RANGE),
+    ("spend_t2_t3", 0.0, *_SPEND_RANGE),
+    ("spend_above_t3", 10.0, *_SPEND_RANGE),
     ("equity_base", 80.0, 40.0, 100.0),
     ("equity_age_slope", -5.0, -30.0, 30.0),
     ("equity_funding_slope", 5.0, -30.0, 30.0),

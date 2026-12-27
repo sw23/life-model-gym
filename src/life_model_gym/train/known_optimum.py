@@ -8,7 +8,7 @@
 ``python -m life_model_gym.train.known_optimum [--method cem|ppo|both] [--seed 0] [--ppo-steps 4000000]``
 
 **The problem** (:class:`ConsumeSaveProblem`) has the decision environment's shape: one decision a year, a
-``MultiDiscrete([5])`` action whose values are the environment's spending changes (as written, -20, -10, +10, +20%
+``MultiDiscrete([5])`` action whose values are some of the environment's spending changes (as written, -20, -10, +10, +20%
 of the written spending, index 0 as written), stochastic returns, a finite horizon. A retiree holds wealth ``w`` on a
 grid (0 to ``wealth_max`` in steps of ``wealth_step``), receives a pension ``y`` and spends ``c = min(s (1 + pct/100),
 w + y)`` of a written spending ``s``; the rest earns a return drawn from a small discrete distribution and the new
@@ -75,7 +75,7 @@ __all__ = [
     "threshold_table",
 ]
 
-#: The spending changes of the action, index order (the decision environment's ``SPEND_LEVELS``).
+#: The spending changes of the action, index order: the first of the decision environment's ``SPEND_LEVELS``.
 LEVELS: tuple[int, ...] = (0, -20, -10, 10, 20)
 
 
@@ -347,27 +347,31 @@ THRESHOLD_NAMES = ("t1", "t2", "t3", "spend_below_t1", "spend_t1_t2", "spend_t2_
 def threshold_table(problem: ConsumeSaveProblem, params: Sequence[float]) -> np.ndarray:
     """:class:`~life_model_gym.baselines.policies.ThresholdPolicy`'s spending rule with ``params`` (:data:`THRESHOLD_NAMES`) as a
     table ``[t, g]``: the band of the funding (wealth / written spending) picks the change, rounded to the grid."""
-    from life_model_gym.baselines.policies import ThresholdPolicy
+    from life_model_gym.baselines.policies import ThresholdPolicy, _nearest
 
     policy = ThresholdPolicy(**dict(zip(THRESHOLD_NAMES, map(float, params))))
     funding = problem.grid / problem.written_spending
-    row = np.array([problem.levels.index(policy.spend_pct(float(f))) for f in funding], dtype=np.int64)
+    row = np.array(
+        [problem.levels.index(_nearest(policy.spend_pct(float(f)), problem.levels)) for f in funding], dtype=np.int64
+    )
     return np.tile(row, (problem.horizon, 1))
 
 
 def threshold_space():
     """The CEM's parameter space for :func:`threshold_table`: the spending part of
-    :func:`life_model_gym.train.tune_rules.threshold_space` (the same bounds, categorical levels and ordered thresholds)."""
+    :func:`life_model_gym.train.tune_rules.threshold_space` (the same thresholds, bands and order) with this problem's levels."""
     from .tune_rules import ParamSpace
     from .tune_rules import threshold_space as full
 
     space = full()
-    index = [space.names.index(n) for n in THRESHOLD_NAMES]
+    levels = tuple(sorted(map(float, LEVELS)))
+    bounds = {n: (lo, hi) for n, lo, hi in zip(space.names, space.low, space.high)}
+    bounds.update({n: (levels[0], levels[-1]) for n in THRESHOLD_NAMES if n.startswith("spend_")})
     return ParamSpace(
         THRESHOLD_NAMES,
-        tuple(space.low[i] for i in index),
-        tuple(space.high[i] for i in index),
-        categorical=tuple((n, v) for n, v in space.categorical if n in THRESHOLD_NAMES),
+        tuple(bounds[n][0] for n in THRESHOLD_NAMES),
+        tuple(bounds[n][1] for n in THRESHOLD_NAMES),
+        categorical=tuple((n, levels) for n in THRESHOLD_NAMES if n.startswith("spend_")),
         ordered=space.ordered,
         bands=space.bands,
     )

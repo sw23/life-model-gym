@@ -14,10 +14,10 @@ another (:func:`check_layout`).
 
 ``catalogue``:
 
-* ``none``: the environment's own levers (22 monthly actions with ``levers="all"``);
+* ``none``: the environment's own levers (33 monthly actions with ``levers="all"``);
 * ``builtin``: those five families and the registry's others;
 * ``registry``: every family from the registry with its full range of values, ``spend`` from the environment
-  (:func:`life_model_gym.envs.levers.catalogue.catalogue_env_config`); 221 actions. ``levers`` is then ``"spend"``.
+  (:func:`life_model_gym.envs.levers.catalogue.catalogue_env_config`); 232 actions. ``levers`` is then ``"spend"``.
 """
 
 from __future__ import annotations
@@ -61,8 +61,8 @@ def policy_env_config(
 
 
 def layout(config: Any) -> dict[str, list[str]]:
-    """``feature_names``, ``slots`` (the built-in slots) and, monthly, ``edits`` (the action tokens after
-    ``advance``), in the order the environment of ``config`` lays them out."""
+    """``feature_names``, ``slots`` (the built-in slots) and the actions, in the order the environment of ``config`` lays
+    them out: yearly ``values`` (every slot's value tokens), monthly ``edits`` (the action tokens after ``advance``)."""
     from .spec_env import edit_tokens, feature_names, slot_names
 
     features = list(feature_names(config.cadence))
@@ -70,6 +70,8 @@ def layout(config: Any) -> dict[str, list[str]]:
     if config.cadence == "month":
         features.extend(n for provider in config.lever_providers for n in provider.feature_names())
         out["edits"] = list(edit_tokens(config.levers, config.lever_providers))
+    else:
+        out["values"] = list(edit_tokens(config.levers))
     return out
 
 
@@ -80,7 +82,8 @@ def check_layout(saved: Mapping[str, Any], config: Any, what: str) -> None:
         then = saved.get(name)
         if then == now:
             continue
-        kind = {"feature_names": "observation features", "slots": "action slots", "edits": "edit catalogue"}[name]
+        kind = {"feature_names": "observation features", "slots": "action slots", "values": "action values",
+                "edits": "edit catalogue"}[name]  # fmt: skip
         detail = ""
         if isinstance(then, list):
             at = next((i for i, (a, b) in enumerate(zip(then, now)) if a != b), min(len(then), len(now)))

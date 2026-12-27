@@ -136,7 +136,7 @@ class TestTinyMonthlyRuns(unittest.TestCase):
             self.assertEqual(manifest["edits"], list(edit_tokens("spend_alloc")))
             self.assertGreater(manifest["warm_start"]["samples"], 100)
             policy, _ = load_neural_policy(result["directory"], cadence="month")
-            self.assertEqual(policy.normalizer.raw_tail, 16)
+            self.assertEqual(policy.normalizer.raw_tail, 1 + len(manifest["edits"]))
             env = SampledEnv(
                 SampledConfig(levers="spend_alloc", split="validation", reference_trials=2, cadence="month"),
                 cache=SimulationCache(reference_trials=2),

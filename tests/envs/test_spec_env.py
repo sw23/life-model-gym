@@ -20,7 +20,14 @@ from life_model_gym.actions.steps import applicable_steps
 from life_model_gym.baselines.policies import AsWritten, FixedRule, RandomPolicy, play_episode
 from life_model_gym.envs import spec_env as env_module
 from life_model_gym.envs.sampled_env import SampledConfig, SampledEnv, make_vec_env
-from life_model_gym.envs.spec_env import FEATURE_NAMES, SLOT_NAMES, SimulationCache, feature_names, slot_names
+from life_model_gym.envs.spec_env import (
+    FEATURE_NAMES,
+    SLOT_NAMES,
+    SPEND_LEVELS,
+    SimulationCache,
+    feature_names,
+    slot_names,
+)
 from life_model_gym.guards import PrivateSourceError
 from life_model_gym.households import sample_households
 from life_model_gym.households.splits import draw_household, split_household_seeds, split_of_seed
@@ -81,10 +88,10 @@ class TestLayout(unittest.TestCase):
     def test_slots_and_spaces(self):
         env = SampledEnv(SampledConfig(**FAST))
         self.assertEqual(env.slots, SLOT_NAMES)
-        self.assertEqual(list(env.action_space.nvec), [5, 5, 5, 2, 2, 2, 2, 2, 2])
+        self.assertEqual(list(env.action_space.nvec), [len(SPEND_LEVELS), 5, 5, 2, 2, 2, 2, 2, 2])
         self.assertEqual(slot_names("spend"), ("spend",))
         self.assertEqual(slot_names("spend_alloc"), ("spend", "alloc:0", "alloc:1"))
-        self.assertEqual(list(SampledEnv(SampledConfig(levers="spend", **FAST)).action_space.nvec), [5])
+        self.assertEqual(list(SampledEnv(SampledConfig(levers="spend", **FAST)).action_space.nvec), [len(SPEND_LEVELS)])
         self.assertEqual(env.observation_space.shape, (len(FEATURE_NAMES),))
         self.assertEqual(feature_names(), FEATURE_NAMES)
         self.assertEqual(len(set(FEATURE_NAMES)), len(FEATURE_NAMES))
@@ -438,7 +445,7 @@ class TestMasks(unittest.TestCase):
         env.reset(options={"spec": WORKER, "trial_seed": 5})
         with self.assertRaises(ValueError):
             env.step(np.zeros(3, dtype=np.int64))
-        _, _, _, _, info = env.step(np.array([7, 0, 0, 0, 0, 0, 0, 0, 0]))
+        _, _, _, _, info = env.step(np.array([len(SPEND_LEVELS), 0, 0, 0, 0, 0, 0, 0, 0]))
         self.assertEqual(info["illegal_slots"], ["spend"])
 
 

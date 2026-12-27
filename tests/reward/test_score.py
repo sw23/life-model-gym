@@ -30,8 +30,8 @@ BANDS = {
     "t3": 15.0,
     "spend_below_t1": -20.0,
     "spend_t1_t2": 10.0,
-    "spend_t2_t3": 20.0,
-    "spend_above_t3": 20.0,
+    "spend_t2_t3": 75.0,
+    "spend_above_t3": 75.0,
     "retire_below": 50.0,
 }
 
@@ -58,7 +58,7 @@ class TestScore(unittest.TestCase):
     def test_a_banded_plan_scores_what_the_environment_pays_the_tuned_kind_of_rule(self):
         spec = draw_household("train", split_household_seeds("train", 0, 3)[2]).spec
         (worker,) = (p["id"] for p in people(spec) if is_working(p))
-        bands = ("spend:hh:-20@if-fundlt8", "spend:hh:10@if-fund8to15", "spend:hh:20@if-fundge15")
+        bands = ("spend:hh:-20@if-fundlt8", "spend:hh:10@if-fund8to15", "spend:hh:75@if-fundge15")
         plan = "+".join((*bands, f"retire:{worker}@if-fundlt50"))
         rule = make_rule([{**OFF, **BANDS}[name] for name in space().names])
         scorer = PlanScorer(spec, futures=2)

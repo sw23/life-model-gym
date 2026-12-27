@@ -16,7 +16,7 @@ reference policy):
 
 | Slot | Values | Masked |
 |---|---|---|
-| `spend` | as written, -20, -10, +10, +20% of written living spending | when nobody has living spending |
+| `spend` | as written, or -25 to +100% of written living spending: every change a plan's `spend` step can make | when nobody has living spending |
 | `alloc:<k>` | as written, 40, 60, 80, 100% equity in adult `k`'s accounts that follow the economy | without such accounts |
 | `claim:<k>` | no, yes: claim Social Security now | unless alive, 62 to 70, not yet claimed, and earlier than planned |
 | `retire:<k>` | no, yes: delay retirement another year | except in the January retirement is due, up to the rules' cap of 3 delays |
@@ -65,11 +65,11 @@ trial pauses before every simulated month, and the policy may change any number 
 loop*: the action is one `Discrete` index, `advance` (0) or an edit. An edit sets one lever of one target to one
 value (`spend=-10`, `alloc:0=60`, `claim:0=yes`, `retire:0=delay`, `roth:0=skip`), takes no simulated time and pays
 no reward; `advance` simulates the month. An edit **persists**: it is the setting in force until changed again
-(`info["settings"]`), not the month's choice. With every lever there are 21 edits (22 actions).
+(`info["settings"]`), not the month's choice. With every lever there are 32 edits (33 actions).
 
 | Lever | Monthly edit | Legal when |
 |---|---|---|
-| `spend` | as written, -20, -10, +10, +20% (the yearly grid), from this month | someone has living spending |
+| `spend` | as written, or -25 to +100% (the yearly grid), from this month | someone has living spending |
 | `alloc:<k>` | as written, 40, 60, 80, 100% equity; the accounts are rebalanced to the target that month | adult `k` has accounts that follow the economy |
 | `claim:<k>` | claim Social Security from this month, at the exact age | alive, 62 to 70 by exact age, from the first month the person is 62 throughout (the engine's `earliest_claim_period`), not yet paid, earlier than planned |
 | `retire:<k>` | delay the due retirement a year (the yearly lever) | any month of the year it is due, up to its month; at most 3 delays |
@@ -97,9 +97,8 @@ by month; `prev_*` the settings in force; `roth_scheduled` and `claim_legal` for
 (`month_of_year`, `first_month_of_year`, `months_since_change`, `edits_this_month`, last month's real equity return
 and inflation, the year-to-date real equity return, living spending and shortfall, and each adult's
 `retire_legal`). The module docstring has each definition. *Rewards* are the yearly ones; `absolute` and
-`paired_dense` pay a year's increment at the `advance` that closes the year. The spending grid is kept: a finer grid
-is a separate question from timing, and keeping it lets the yearly and monthly environments be compared on the same
-levers and the same saved rule format.
+`paired_dense` pay a year's increment at the `advance` that closes the year. The spending grid is the yearly one, which lets
+the yearly and monthly environments be compared on the same levers and the same saved rule format.
 
 *More levers.* `EnvConfig(lever_providers=(...))` adds levers from a `LeverProvider`: a fixed layout of `EditSlot`s
 (positional names stable across households, value tokens, one-way or not) bound per trial to a `BoundLevers` (each

@@ -2,6 +2,9 @@
 
 The code is in `src/life_model_gym/eval/` (`compare.py`, `rule_gain.py`) and `baselines/adviser/tradeoffs.py`.
 
+The rule here was tuned, and every number measured, when the environment's spending levels were as written, -20, -10, +10 and
++20%. They now go from -25 to +100%, as a plan's do.
+
 ## The tuned rule against the adviser
 
 How much does the best tuned rule gain over the adviser, and where? `balanced` profile, yearly decisions. Every number is a
